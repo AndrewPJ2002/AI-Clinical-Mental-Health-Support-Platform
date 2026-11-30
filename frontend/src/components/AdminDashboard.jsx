@@ -1,7 +1,7 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import './AdminDashboard.css'
-
+//import { useNavigate } from 'react-router-dom'
 import API_URL from '../config'
 
 function AdminDashboard({ onLogout }) {
@@ -11,20 +11,34 @@ function AdminDashboard({ onLogout }) {
   const [assignments, setAssignments] = useState([])
   const [safetyActivity, setSafetyActivity] = useState([])
   const [systemMetadata, setSystemMetadata] = useState(null)
-
+  const [newDocumentName, setNewDocumentName] = useState('')
+  const [retrievalQuery, setRetrievalQuery] = useState('')
+  const [retrievalResults, setRetrievalResults] = useState([])
+  const [retrievalContext, setRetrievalContext] = useState('')
+  const [retrievalLoading, setRetrievalLoading] = useState(false)
+  const [newDocumentContent, setNewDocumentContent] = useState('')
   const [selectedTherapists, setSelectedTherapists] = useState({})
   const [activeTab, setActiveTab] = useState('dashboard')
   const [userRoleFilter, setUserRoleFilter] = useState('all')
   const [showBackToDashboard, setShowBackToDashboard] = useState(false)
-
+  const [originalDocumentContent, setOriginalDocumentContent] = useState('')
   const [loading, setLoading] = useState(true)
   const [savingPatientId, setSavingPatientId] = useState(null)
   const [error, setError] = useState('')
-
+  const [showKnowledgeSources, setShowKnowledgeSources] = useState(false)
+  const [selectedSource, setSelectedSource] = useState('')
+  const [documentContent, setDocumentContent] = useState('')
+  const [savingKnowledge, setSavingKnowledge] = useState(false)
+  const [knowledgeSaving, setKnowledgeSaving] = useState(false)
+  const [selectedCategory,setSelectedCategory] = useState('')
+  const [selectedUploadFile, setSelectedUploadFile] = useState(null)
+  const [showAddDocumentModal, setShowAddDocumentModal] = useState(false)
+  const [newDocumentCategory, setNewDocumentCategory] = useState('')
+  const [knowledgeDocuments, setKnowledgeDocuments] = useState({})
   useEffect(() => {
     loadAdminData()
   }, [])
-
+  //navigate(`/knowledge-base/${source}`)
   async function apiRequest(path, options = {}) {
     const token = sessionStorage.getItem('access_token')
 
@@ -70,6 +84,14 @@ function AdminDashboard({ onLogout }) {
   async function loadAdminData() {
     setLoading(true)
     setError('')
+    const documentsData =
+      await apiRequest(
+        '/knowledge-base/documents'
+      )
+
+    setKnowledgeDocuments(
+      documentsData.documents || {}
+    )
 
     try {
       const [
@@ -109,6 +131,51 @@ function AdminDashboard({ onLogout }) {
       setLoading(false)
     }
   }
+
+  /*async function loadKnowledgeDocument(filename) {
+    try {
+      const data = await apiRequest(
+        `/knowledge-base/document/${filename}`
+      )
+
+      setSelectedSource(filename)
+      setDocumentContent(data.content)
+    } catch (err) {
+      setError(err.message)
+    }
+  }*/
+
+  async function runRetrievalTest() {
+    if (!retrievalQuery.trim()) {
+      return
+    }
+
+    setRetrievalLoading(true)
+
+    try {
+      const data = await apiRequest(
+        '/knowledge-base/test',
+        {
+         method: 'POST',
+          body: JSON.stringify({
+            query: retrievalQuery,
+          }),
+        }
+      )
+
+      setRetrievalResults(
+        data.documents || []
+      )
+
+      setRetrievalContext(
+        data.context || ''
+      )
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setRetrievalLoading(false)
+    }
+  } 
 
   async function refreshAssignmentsAndSummary() {
     const [summaryData, assignmentsData] = await Promise.all([
@@ -180,6 +247,133 @@ function AdminDashboard({ onLogout }) {
     }
   }
 
+  async function loadKnowledgeDocument(category, filename) {
+    try {
+      const data = await apiRequest(
+        `/knowledge-base/document/${category}/${filename}`
+      )
+      setSelectedCategory(category)
+      setSelectedSource(filename)
+      setDocumentContent(data.content)
+      setOriginalDocumentContent(data.content)
+    } catch (err) {
+      setError(err.message)
+    }
+  }
+
+  /*async function createKnowledgeDocument() {
+    try {
+      await apiRequest(
+        '/knowledge-base/document',
+        {
+          method: 'POST',
+          body: JSON.stringify({
+            category:
+              newDocumentCategory,
+
+            filename:
+              newDocumentName,
+
+            content:
+              newDocumentContent,
+          }),
+        }
+      )
+      setShowAddDocumentModal(false)
+      setNewDocumentCategory('')
+      setNewDocumentName('')
+      setNewDocumentContent('')
+      await loadAdminData()
+    } catch (err) {
+      setError(
+        err.message
+      )
+    }
+  }*/
+
+  async function uploadKnowledgeDocument() {
+    if (!selectedUploadFile) {
+      return
+    }
+
+    const formData = new FormData()
+
+    formData.append('file', selectedUploadFile)
+    formData.append('category', newDocumentCategory)
+
+    try {
+      const token = sessionStorage.getItem('access_token')
+      await fetch(
+        `${API_URL}/knowledge-base/upload`,
+        {
+          method: 'POST',
+          headers: {
+            Authorization:
+              `Bearer ${token}`,
+          },
+          body: formData,
+        }
+      )
+      setShowAddDocumentModal(false)
+      await loadAdminData()
+    } catch (err) {
+      setError(
+        err.message
+      )
+    }
+  }
+
+  async function saveKnowledgeDocument() {
+    if (!selectedSource) {
+      return
+    }
+
+    setKnowledgeSaving(true)
+
+    try {
+      await apiRequest(
+        `/knowledge-base/document/${selectedCategory}/${selectedSource}`,
+        {
+          method: 'PUT',
+          body: JSON.stringify({
+            content: documentContent,
+          }),
+        }
+      )
+
+      alert('Knowledge base updated successfully.')
+      setSelectedSource('')
+      setDocumentContent('')
+      setOriginalDocumentContent('')
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setKnowledgeSaving(false)
+    }
+  }
+  async function deleteKnowledgeDocument() {
+    const confirmed = window.confirm(
+      `Are you sure you want to delete ${selectedSource}?`
+    )
+    if (!confirmed) {
+      return
+    }
+    try {
+      await apiRequest(
+        `/knowledge-base/document/${selectedCategory}/${selectedSource}`,
+        {
+          method: 'DELETE',
+        }
+      )
+      setSelectedSource('')
+      setSelectedCategory('')
+      setDocumentContent('')
+      await loadAdminData()
+    } catch (err) {
+      setError(err.message)
+    }
+  }
+
   function handleTopLevelTab(tab) {
     setShowBackToDashboard(false)
 
@@ -195,10 +389,35 @@ function AdminDashboard({ onLogout }) {
     setActiveTab(tab)
   }
 
+  function cancelKnowledgeEdit() {
+    setDocumentContent(originalDocumentContent)
+    setSelectedSource('')
+    setOriginalDocumentContent('')
+  }
+
   function openUsers(role, fromDashboard = false) {
     setUserRoleFilter(role)
     setShowBackToDashboard(fromDashboard)
     setActiveTab('users')
+  }
+
+  function cancelKnowledgeEdit() {
+
+    const hasChanges =
+      documentContent !== originalDocumentContent
+
+    if (
+      hasChanges &&
+      !window.confirm(
+        'Discard your unsaved changes?'
+      )
+    ) {
+      return
+    }
+
+    setSelectedSource('')
+    setDocumentContent('')
+    setOriginalDocumentContent('')
   }
 
   function handleBackToDashboard() {
@@ -259,7 +478,12 @@ function AdminDashboard({ onLogout }) {
 
     return users.filter((user) => user.role === userRoleFilter)
   }, [users, userRoleFilter])
-
+  const sourceDocumentCount =
+    Object.values(knowledgeDocuments).reduce(
+      (total, documents) =>
+        total + documents.length,
+      0
+    )
   if (loading) {
     return (
       <div className="admin-page">
@@ -938,17 +1162,94 @@ function AdminDashboard({ onLogout }) {
                     </strong>
                   </div>
 
-                  <div className="admin-config-row">
+                  <button
+                    type="button"
+                    className="admin-config-row admin-dropdown-row"
+                    onClick={() =>
+                      setShowKnowledgeSources(
+                        !showKnowledgeSources
+                      )
+                    }
+                  >
                     <span>
                       Source Documents
                     </span>
 
                     <strong>
-                      {systemMetadata?.knowledge_base
-                        ?.source_document_count ?? 0}
+                      {sourceDocumentCount}
+                      {' '}
+                      {showKnowledgeSources
+                        ? '▲'
+                        : '▼'}
                     </strong>
-                  </div>
-
+                  </button>
+                  {/*{showKnowledgeSources && (
+                    <div className="admin-knowledge-sources-list">
+                      {(
+                        //systemMetadata?.knowledge_base
+                          //?.source_documents || []
+                        knowledgeDocuments || []
+                      ).map((source) => (
+                        <button
+                          type="button"
+                          className="admin-knowledge-source-item"
+                          key={source}
+                          onClick={() =>
+                            loadKnowledgeDocument(source)
+                          }
+                        >
+                          {sourceLabel(source)}
+                        </button>
+                      ))}
+                    </div>
+                  )}*/}
+                  {showKnowledgeSources && (
+                    <div className="admin-knowledge-sources-list">
+                      {Object.entries(
+                        knowledgeDocuments
+                      ).map(
+                        ([category, files]) => (
+                          <div
+                            key={category}
+                            className="admin-kb-category"
+                          >
+                            <h4>
+                              {sourceLabel(category)}
+                            </h4>
+                            {files.map((file) => (
+                              <button
+                                type="button"
+                                key={file}
+                                /*className="admin-knowledge-source-item"*/
+                                className={
+                                  selectedSource === file
+                                    ? "admin-knowledge-source-item selected"
+                                    : "admin-knowledge-source-item"
+                                }
+                                onClick={() =>
+                                  loadKnowledgeDocument(
+                                    category,
+                                    file
+                                  )
+                                }
+                              >
+                                {sourceLabel(file)}
+                              </button>
+                            ))}
+                          </div>
+                        )
+                      )}
+                    </div>
+                  )}
+                  <button
+                    type="button"
+                    className="admin-primary-button"
+                    onClick={() =>
+                      setShowAddDocumentModal(true)
+                    }
+                  >
+                    Add Document
+                  </button>
                   <div className="admin-config-row">
                     <span>
                       Knowledge Chunks
@@ -960,26 +1261,169 @@ function AdminDashboard({ onLogout }) {
                     </strong>
                   </div>
                 </div>
+                {showAddDocumentModal && (
+                  <div className="admin-modal-overlay">
 
-                <div className="admin-knowledge-sources">
-                  <span className="admin-system-label">
-                    Knowledge Sources
-                  </span>
+                    <div className="admin-modal">
 
-                  <div className="admin-knowledge-source-grid">
-                    {(
-                      systemMetadata?.knowledge_base
-                        ?.source_documents || []
-                    ).map((source) => (
-                      <div
-                        className="admin-knowledge-source-item"
-                        key={source}
-                      >
-                        {sourceLabel(source)}
+                      <h3>
+                        Add Knowledge Base Document
+                      </h3>
+
+                      <label>
+                        Knowledge Area
+
+                        <select
+                          value={newDocumentCategory}
+                          onChange={(event) =>
+                            setNewDocumentCategory(
+                              event.target.value
+                            )
+                          }
+                        >
+                          <option value="">
+                            Select Area
+                          </option>
+
+                          <option value="stress">
+                            Stress Management
+                          </option>
+
+                          <option value="sleep">
+                            Sleep Wellness
+                          </option>
+
+                          <option value="anxiety">
+                            Anxiety & Coping
+                          </option>
+
+                          <option value="relationships">
+                            Healthy Relationships
+                          </option>
+
+                          <option value="crisis">
+                            Crisis Resources
+                          </option>
+
+                        </select>
+
+                      </label>
+
+                      <label>
+                        Document Name
+
+                        <input
+                          type="text"
+                          placeholder="burnout_recovery.md"
+                          value={newDocumentName}
+                          onChange={(event) =>
+                            setNewDocumentName(
+                              event.target.value
+                            )
+                          }
+                        />
+
+                      </label>
+
+                      <label>
+                        Content
+
+                        {/*<textarea
+                          rows={12}
+                          value={newDocumentContent}
+                          onChange={(event) =>
+                            setNewDocumentContent(
+                              event.target.value
+                            )
+                          }
+                        />*/}
+                        <input
+                          type="file"
+                          accept=".md,.txt,.pdf"
+                          onChange={(event) =>
+                            setSelectedUploadFile(
+                              event.target.files[0]
+                            )
+                          }
+                        />
+                      </label>
+
+                      <div className="admin-modal-actions">
+
+                        <button
+                          type="button"
+                          className="admin-primary-button"
+                          onClick={
+                            uploadKnowledgeDocument
+                          }
+                        >
+                          Add New Document
+                        </button>
+
+                        <button
+                          type="button"
+                          className="admin-secondary-button"
+                          onClick={() =>
+                            setShowAddDocumentModal(
+                              false
+                            )
+                          }
+                        >
+                          Cancel
+                        </button>
+
                       </div>
-                    ))}
+
+                    </div>
+
                   </div>
-                </div>
+                )}
+                  {selectedSource && (
+                    <div className="admin-kb-editor">
+
+                      <h4>
+                        Editing {sourceLabel(selectedSource)}
+                      </h4>
+
+                      <textarea
+                        value={documentContent}
+                        onChange={(event) =>
+                          setDocumentContent(
+                            event.target.value
+                          )
+                        }
+                        rows={18}
+                        className="admin-kb-textarea"
+                      />
+
+                      <button
+                        type="button"
+                        className="admin-primary-button"
+                        onClick={saveKnowledgeDocument}
+                        disabled={savingKnowledge}
+                      >
+                        {savingKnowledge
+                          ? 'Saving...'
+                          : 'Save Knowledge Base'}
+                      </button>
+                    <button
+                      type="button"
+                      className="admin-secondary-button"
+                      onClick={cancelKnowledgeEdit}
+                      disabled={knowledgeSaving}
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="button"
+                      className="admin-secondary-button"
+                      onClick={deleteKnowledgeDocument}
+                    >
+                      Delete Document
+                    </button>
+                    </div>
+                  )}
+                {/* </div> */}
               </div>
 
               <div className="admin-system-section">
