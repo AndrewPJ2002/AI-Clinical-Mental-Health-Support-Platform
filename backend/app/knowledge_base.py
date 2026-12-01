@@ -108,7 +108,11 @@ def get_relevant_knowledge(user_message: str) -> str:
 
     sections = []
     for filename in selected_files:
-        document_path = KNOWLEDGE_BASE_DIR / filename
+        matches = sorted(KNOWLEDGE_BASE_DIR.rglob(filename))
+        if not matches:
+            continue
+
+        document_path = matches[0]
         content = document_path.read_text(encoding="utf-8").strip()
         sections.append(f"### {filename}\n{content}")
 

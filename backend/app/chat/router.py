@@ -15,6 +15,7 @@ from app.chat.service import (
 )
 from app.database import get_db
 from app.db_tables import User
+from app.load_kb import sync_knowledge_base
 from app.safety.action import risk_response
 from app.safety.service import record_red_flag_and_notify
 from app.schemas import MessageCreate
@@ -91,6 +92,17 @@ def create_chat(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
+    try:
+        sync_knowledge_base(db)
+    except Exception as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=(
+                "The knowledge base could not be synchronized. "
+                "Please try starting a new chat again shortly."
+            ),
+        ) from exc
+
     conversation = create_chat_for_user(
         db,
         current_user.id,
@@ -131,7 +143,7 @@ def send_message(
         )
 
     try:
-        safety_result = risk_response(content)
+        safety_result = risk_response(content, db)
 
         if safety_result["is_crisis"]:
             assistant_reply = safety_result["response"]
@@ -146,6 +158,7 @@ def send_message(
                 history,
                 content,
                 knowledge_context,
+                db=db,
             )
 
         saved_patient_message = save_chat_turn(
@@ -162,6 +175,7 @@ def send_message(
                 conversation_id=chat_id,
                 message_id=saved_patient_message.id,
                 severity=safety_result["risk_lvl"],
+                matched_categories=safety_result.get("matched_categories", []),
             )
 
 
