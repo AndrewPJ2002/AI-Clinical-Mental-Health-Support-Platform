@@ -1482,7 +1482,7 @@
   gap: 10px;
 }
 
-.admin-section-heading:has(> .admin-system-label) h2::after {
+/*.admin-section-heading:has(> .admin-system-label) h2::after {
   content: "READ ONLY";
   padding: 5px 9px;
   border: 1px solid #cfc5be;
@@ -1495,7 +1495,7 @@
   letter-spacing: 1px;
   line-height: 1;
   white-space: nowrap;
-}
+}*/
 
 /* Prevent unwanted scrolling in Admin navigation */
 
