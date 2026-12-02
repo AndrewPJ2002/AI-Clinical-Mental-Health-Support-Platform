@@ -25,6 +25,7 @@ pydantic==2.14.1
 pydantic-settings==2.15.0
 pydantic_core==2.50.1
 python-dotenv==1.2.4
+python-multipart==0.0.34
 python-jose==3.5.0
 rsa==4.9.1
 six==1.17.0

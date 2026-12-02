@@ -1,4 +1,3 @@
-from fileinput import filename
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -9,7 +8,7 @@ from app.knowledge_base import KNOWLEDGE_BASE_DIR
 from app.admin.router import require_admin
 from app.database import get_db
 from app.db_tables import KnowledgeChunk, User
-from app.load_kb import EXCLUDED_FILES, KB_DIR, chunk_text
+from app.load_kb import EXCLUDED_FILES, KB_DIR, chunk_text, sync_knowledge_base
 from app.retr_aug_gen import create_embedding
 from fastapi import UploadFile
 from fastapi import File
@@ -18,7 +17,108 @@ from fastapi import Form
 router = APIRouter(
     prefix="/knowledge-base",
     tags=["Knowledge Base"],
+    dependencies=[Depends(require_admin)],
 )
+
+
+MAX_UPLOAD_BYTES = 2 * 1024 * 1024
+
+
+def _category_directory(category: str) -> Path:
+    import re
+
+    if not isinstance(category, str) or not re.fullmatch(r"[a-z0-9_-]{1,50}", category):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid knowledge-base category.",
+        )
+
+    base = KNOWLEDGE_BASE_DIR.resolve()
+    directory = base if category == "overview" else (base / category).resolve()
+
+    if directory != base and base not in directory.parents:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid knowledge-base category.",
+        )
+
+    return directory
+
+
+def _category_document_path(
+    category: str,
+    filename: str,
+    *,
+    must_exist: bool = True,
+) -> Path:
+    import re
+
+    if (
+        not isinstance(filename, str)
+        or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,119}\.md", filename)
+        or filename in EXCLUDED_FILES
+        or Path(filename).name != filename
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Knowledge-base document not found.",
+        )
+
+    directory = _category_directory(category)
+    path = (directory / filename).resolve()
+
+    if path.parent != directory.resolve():
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Knowledge-base document not found.",
+        )
+
+    if must_exist and not path.is_file():
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Knowledge-base document not found.",
+        )
+
+    return path
+
+
+def _filename_in_use(filename: str, except_path: Path | None = None) -> bool:
+    """Filenames must be globally unique because indexed chunks store filenames only."""
+    excluded_path = except_path.resolve() if except_path else None
+
+    return any(
+        candidate.resolve() != excluded_path
+        for candidate in KB_DIR.rglob(filename)
+        if candidate.is_file() and candidate.name == filename
+    )
+
+
+def _sync_file_change(
+    db: Session,
+    document_path: Path,
+    previous_content: bytes | None,
+) -> dict[str, int]:
+    """Sync embeddings and restore the filesystem if indexing fails."""
+    try:
+        return sync_knowledge_base(db)
+    except Exception as exc:
+        db.rollback()
+        try:
+            if previous_content is None:
+                document_path.unlink(missing_ok=True)
+            else:
+                document_path.write_bytes(previous_content)
+        except OSError as restore_exc:
+            raise HTTPException(
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                detail="Knowledge-base indexing failed and the document could not be restored.",
+            ) from restore_exc
+
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Knowledge-base index could not be updated; the document change was rolled back.",
+        ) from exc
+
 
 class KnowledgeDocumentCreate(BaseModel):
     category: str
@@ -55,28 +155,6 @@ def _get_document_path(filename: str) -> Path:
     return document_path
 
 
-#@router.get("/document/{category}/{filename}")
-def get_knowledge_document(
-    category: str,
-    filename: str,
-    current_user: User = Depends(require_admin),
-):
-    document_path = _get_document_path(filename)
-
-    try:
-        content = document_path.read_text(encoding="utf-8")
-    except OSError as exc:
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Knowledge-base document could not be read.",
-        ) from exc
-
-    return {
-        "filename": filename,
-        "content": content,
-    }
-
-
 @router.put("/document/{category}/{filename}")
 def update_knowledge_document(
     category: str,
@@ -85,45 +163,18 @@ def update_knowledge_document(
     db: Session = Depends(get_db),
     current_user: User = Depends(require_admin),
 ):
-    if category is None:
-        document_path = (
-            KNOWLEDGE_BASE_DIR /
-            filename
-        )
-        document_path = _get_document_path(filename)
-    else:
-        document_path = (
-            KNOWLEDGE_BASE_DIR /
-            category /
-            filename
-        )
+    document_path = _category_document_path(category, filename)
+
     if not payload.content.strip():
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
             detail="Knowledge-base document content cannot be empty.",
         )
 
-    chunks = chunk_text(payload.content)
-    if not chunks:
+    if _filename_in_use(filename, except_path=document_path):
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail="Knowledge-base document must contain indexable text.",
-        )
-
-    prepared_chunks = []
-    for chunk in chunks:
-        embedding = create_embedding(chunk)
-        if len(embedding) != 384:
-            raise HTTPException(
-                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-                detail="Knowledge-base embedding has an invalid dimension.",
-            )
-        prepared_chunks.append(
-            {
-                "source_document": filename,
-                "content": chunk,
-                "embedding": embedding,
-            }
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Another knowledge-base category already uses that filename.",
         )
 
     try:
@@ -149,41 +200,12 @@ def update_knowledge_document(
             detail="Knowledge-base document could not be saved.",
         ) from exc
 
-    try:
-        (
-            db.query(KnowledgeChunk)
-            .filter(KnowledgeChunk.source_document == filename)
-            .delete(synchronize_session=False)
-        )
-        db.add_all(
-            KnowledgeChunk(**chunk_record)
-            for chunk_record in prepared_chunks
-        )
-        db.commit()
-    except SQLAlchemyError as exc:
-        db.rollback()
-        try:
-            document_path.write_bytes(previous_content)
-        except OSError as restore_exc:
-            raise HTTPException(
-                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-                detail=(
-                    "Knowledge-base indexing failed and the original "
-                    "document could not be restored."
-                ),
-            ) from restore_exc
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=(
-                "Knowledge-base index could not be updated; "
-                "the document change was rolled back."
-            ),
-        ) from exc
+    _sync_file_change(db, document_path, previous_content)
 
     return {
         "filename": filename,
         "updated": True,
-        "chunk_count": len(prepared_chunks),
+        "chunk_count": len(set(chunk_text(payload.content))),
     }
 
 
@@ -238,126 +260,173 @@ def test_knowledge_retrieval(
     }
 
 @router.post("/document")
-def create_document(payload: KnowledgeDocumentCreate,):
-    category_dir = (
-        KNOWLEDGE_BASE_DIR /
-        payload.category
-    )
-
-    category_dir.mkdir(
-        exist_ok=True
-    )
-
-    file_path = (
-        category_dir /
-        payload.filename
-    )
-
-    if file_path.exists():
-
+def create_document(
+    payload: KnowledgeDocumentCreate,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_admin),
+):
+    if not payload.content.strip():
         raise HTTPException(
-            status_code=400,
-            detail="Document already exists."
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="Document content cannot be empty.",
         )
 
-    file_path.write_text(
-        payload.content,
-        encoding="utf-8"
+    category_dir = _category_directory(payload.category)
+    category_dir.mkdir(parents=True, exist_ok=True)
+    file_path = _category_document_path(
+        payload.category, payload.filename, must_exist=False
     )
 
-    return {
-        "message":
-        "Document created."
-    }
+    if file_path.exists() or _filename_in_use(payload.filename):
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="A document with that filename already exists.",
+        )
+
+    try:
+        file_path.write_text(payload.content, encoding="utf-8")
+    except OSError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Knowledge-base document could not be saved.",
+        ) from exc
+
+    _sync_file_change(db, file_path, previous_content=None)
+    return {"message": "Document created.", "filename": payload.filename}
+
 
 @router.delete("/document/{category}/{filename}")
-def delete_document(category: str,filename: str,):
+def delete_document(
+    category: str,
+    filename: str,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_admin),
+):
+    file_path = _category_document_path(category, filename)
 
-    file_path = (
-        KNOWLEDGE_BASE_DIR /
-        category /
-        filename
-    )
-
-    if not file_path.exists():
-
+    if _filename_in_use(filename, except_path=file_path):
         raise HTTPException(
-            status_code=404,
-            detail="Not found."
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Another knowledge-base category uses that filename; resolve the duplicate before deleting it.",
         )
 
-    file_path.unlink()
+    try:
+        previous_content = file_path.read_bytes()
+        file_path.unlink()
+    except OSError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Knowledge-base document could not be deleted.",
+        ) from exc
 
-    return {
-        "message":
-        "Document deleted."
-    }
+    _sync_file_change(db, file_path, previous_content)
+    return {"message": "Document deleted."}
+
 
 @router.post("/upload")
-async def upload_document(category: str = Form(...), file: UploadFile = File(...),):
-    category_dir = (
-        KNOWLEDGE_BASE_DIR /
-        category
-    )
-    category_dir.mkdir(exist_ok=True)
+async def upload_document(
+    category: str = Form(...),
+    file: UploadFile = File(...),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_admin),
+):
+    if not file.filename:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="A filename is required.",
+        )
 
-    destination = (
-        category_dir /
-        file.filename
+    category_dir = _category_directory(category)
+    category_dir.mkdir(parents=True, exist_ok=True)
+    destination = _category_document_path(
+        category, file.filename, must_exist=False
     )
-    contents = await file.read()
-    destination.write_bytes(contents)
 
-    return {
-        "message":
-        "Document uploaded."
-    }
+    if destination.exists() or _filename_in_use(file.filename):
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="A document with that filename already exists.",
+        )
+
+    contents = await file.read(MAX_UPLOAD_BYTES + 1)
+    if len(contents) > MAX_UPLOAD_BYTES:
+        raise HTTPException(
+            status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+            detail="Knowledge-base uploads must be 2 MB or smaller.",
+        )
+
+    if not contents.strip():
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="The uploaded document is empty.",
+        )
+
+    try:
+        content_text = contents.decode("utf-8")
+    except UnicodeDecodeError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="Uploaded knowledge-base documents must use UTF-8 encoding.",
+        ) from exc
+
+    if not content_text.strip():
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="The uploaded document is empty.",
+        )
+
+    try:
+        destination.write_bytes(contents)
+    except OSError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Uploaded document could not be saved.",
+        ) from exc
+
+    _sync_file_change(db, destination, previous_content=None)
+    return {"message": "Document uploaded.", "filename": file.filename}
+
 
 @router.get("/documents")
 def list_documents():
     documents = {}
-    # Original KB files
-    root_files = [
+
+    root_files = sorted(
         file.name
         for file in KNOWLEDGE_BASE_DIR.glob("*.md")
-    ]
+        if file.is_file() and file.name not in EXCLUDED_FILES
+    )
     if root_files:
         documents["overview"] = root_files
-        #documents = root_files
-    # Category folders
-    for category_dir in KNOWLEDGE_BASE_DIR.iterdir():
+
+    for category_dir in sorted(KNOWLEDGE_BASE_DIR.iterdir()):
         if not category_dir.is_dir():
             continue
-        documents[category_dir.name] = [
+
+        category = category_dir.name
+        if category == "overview":
+            continue
+
+        documents[category] = sorted(
             file.name
             for file in category_dir.iterdir()
             if file.is_file()
-        ]
-    print(documents)
-    return {
-        "documents": documents
-    }
+            and file.suffix == ".md"
+            and file.name not in EXCLUDED_FILES
+        )
+
+    return {"documents": documents}
+
 
 @router.get("/document/{category}/{filename}")
-def get_document(category: str,filename: str,):
-    file_path = (
-        KNOWLEDGE_BASE_DIR /
-        category /
-        filename
-    )
-    print("CATEGORY:", category)
-    print("FILENAME:", filename)
-    print("FILE PATH:", file_path)
-    print("EXISTS:", file_path.exists())
-    if not file_path.exists():
+def get_document(category: str, filename: str):
+    file_path = _category_document_path(category, filename)
+    try:
+        content = file_path.read_text(encoding="utf-8")
+    except OSError as exc:
         raise HTTPException(
-            status_code=404,
-            detail="Document not found"
-        )
-    return {
-        "filename": filename,
-        "content":
-            file_path.read_text(
-                encoding="utf-8"
-            )
-    }
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Knowledge-base document could not be read.",
+        ) from exc
+
+    return {"filename": filename, "content": content}
