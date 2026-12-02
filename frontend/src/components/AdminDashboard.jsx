@@ -4,6 +4,32 @@ import './AdminDashboard.css'
 //import { useNavigate } from 'react-router-dom'
 import API_URL from '../config'
 
+function formatUsdCost(value) {
+  const amount = Number(value)
+
+  if (!Number.isFinite(amount)) {
+    return '$0.00'
+  }
+
+  if (amount === 0) {
+    return '$0.00'
+  }
+
+  const absoluteAmount = Math.abs(amount)
+  const fractionDigits =
+    absoluteAmount >= 0.1 ? 2 :
+    absoluteAmount >= 0.01 ? 3 :
+    absoluteAmount >= 0.0001 ? 4 :
+    absoluteAmount >= 0.000001 ? 6 : 8
+
+  return new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
+    minimumFractionDigits: fractionDigits,
+    maximumFractionDigits: fractionDigits,
+  }).format(amount)
+}
+
 function AdminDashboard({ onLogout }) {
   const [summary, setSummary] = useState(null)
   const [users, setUsers] = useState([])
@@ -1692,7 +1718,7 @@ function AdminDashboard({ onLogout }) {
                     </span>
 
                     <strong>
-                      `${(systemMetadata?.system?.ai_usage?.cost_usd ?? 0).toFixed(6)}`
+                      {formatUsdCost(systemMetadata?.system?.ai_usage?.cost_usd ?? 0)}
                       {systemMetadata?.system?.ai_usage?.cost_uses_fallback_rates
                         ? ` (estimated using ${systemMetadata.system.ai_usage.fallback_model} rates)`
                         : ''}
