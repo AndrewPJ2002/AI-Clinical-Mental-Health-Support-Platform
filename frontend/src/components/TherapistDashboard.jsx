@@ -114,11 +114,6 @@ function TherapistDashboard({ onLogout }) {
   const modalTriggerRef = useRef(null)
 
   useEffect(() => {
-    loadAssignedPatients()
-    loadNotifications()
-  }, [loadAssignedPatients, loadNotifications])
-
-  useEffect(() => {
     const outstanding = notifications.filter(
       (notification) =>
         !notification.is_read &&
@@ -325,6 +320,21 @@ function TherapistDashboard({ onLogout }) {
       setLoadingNotifications(false)
     }
   }, [onLogout])
+
+  useEffect(() => {
+    let cancelled = false
+
+    Promise.resolve().then(() => {
+      if (cancelled) return
+
+      loadAssignedPatients()
+      loadNotifications()
+    })
+
+    return () => {
+      cancelled = true
+    }
+  }, [loadAssignedPatients, loadNotifications])
 
   async function handleSelectPatient(patient) {
     const token = sessionStorage.getItem('access_token')
