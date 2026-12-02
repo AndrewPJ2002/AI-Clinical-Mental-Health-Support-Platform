@@ -274,3 +274,26 @@ class AIProviderSettings(Base):
         DateTime(timezone=True), nullable=False, server_default=func.now(),
         onupdate=func.now(),
     )
+
+
+class KnowledgeDocument(Base):
+    __tablename__ = "knowledge_documents"
+    __table_args__ = (
+        UniqueConstraint("filename", name="uq_knowledge_documents_filename"),
+    )
+
+    id = Column(BigInteger, primary_key=True, autoincrement=True)
+    category = Column(String(50), nullable=False)
+    filename = Column(String(120), nullable=False)
+    content = Column(Text, nullable=False)
+    created_at = Column(
+        DateTime(timezone=True),
+        nullable=False,
+        server_default=func.now(),
+    )
+    updated_at = Column(
+        DateTime(timezone=True),
+        nullable=False,
+        server_default=func.now(),
+        onupdate=func.now(),
+    )
