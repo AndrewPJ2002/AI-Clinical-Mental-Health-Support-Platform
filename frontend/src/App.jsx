@@ -370,7 +370,7 @@ function App() {
         <AuthenticatedHeader onLogout={logout} />
 
         <section className="login-section">
-          <div className="login-card consent-card">
+          <div className="login-card consent-card reminder-card">
             <p className="eyebrow">
               BEFORE YOUR FIRST CHAT
             </p>
@@ -386,45 +386,54 @@ function App() {
 
             <div className="quick-reminder-list">
               <div className="quick-reminder-item">
-                <h3>
-                  Share what feels comfortable
-                </h3>
+                <span className="reminder-step" aria-hidden="true">01</span>
+                <div className="reminder-copy">
+                  <h3>
+                    Share what feels comfortable
+                  </h3>
 
-                <p>
-                  You choose what you want to talk about
-                  and how much you want to share.
-                </p>
+                  <p>
+                    You choose what you want to talk about
+                    and how much you want to share.
+                  </p>
+                </div>
               </div>
 
               <div className="quick-reminder-item">
-                <h3>
-                  AI support, not therapy
-                </h3>
+                <span className="reminder-step" aria-hidden="true">02</span>
+                <div className="reminder-copy">
+                  <h3>
+                    AI support, not therapy
+                  </h3>
 
-                <p>
-                  This space can support reflection and
-                  coping between sessions, but it does
-                  not replace your therapist.
-                </p>
+                  <p>
+                    This space can support reflection and
+                    coping between sessions, but it does not
+                    replace your therapist.
+                  </p>
+                </div>
               </div>
 
-              <div className="quick-reminder-item">
-                <h3>
-                  Need urgent help?
-                </h3>
+              <div className="quick-reminder-item quick-reminder-item--urgent">
+                <span className="reminder-step" aria-hidden="true">03</span>
+                <div className="reminder-copy">
+                  <h3>
+                    Need urgent help?
+                  </h3>
 
-                <p>
-                  This is not an emergency service. If
-                  you are in immediate danger, call 911.
-                  In the US, call or text 988 for crisis
-                  support.
-                </p>
+                  <p>
+                    This is not an emergency service. If
+                    you are in immediate danger, call 911.
+                    In the US, call or text 988 for crisis
+                    support.
+                  </p>
+                </div>
               </div>
             </div>
 
             <button
               type="button"
-              className="sign-in-button"
+              className="sign-in-button reminder-start-button"
               onClick={() => setScreen('chat')}
             >
               Start Chat

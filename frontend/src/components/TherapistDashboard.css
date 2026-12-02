@@ -1187,3 +1187,1231 @@
     transition: none;
   }
 }
+
+
+/* =========================================================
+   APPLE-INSPIRED THERAPIST PORTAL THEME
+   ========================================================= */
+
+.therapist-page {
+  min-height: 100vh;
+  background: var(--color-bg-canvas, #f5f5f7);
+  font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", sans-serif);
+  color: var(--color-ink-primary, #1d1d1f);
+}
+
+.therapist-page .therapist-dashboard-card {
+  background: #ffffff;
+  border: 1px solid var(--color-border-subtle, rgba(0, 0, 0, 0.08));
+  border-top: 1px solid var(--color-border-subtle, rgba(0, 0, 0, 0.08));
+  border-radius: var(--radius-xl, 22px);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.05);
+  padding: 36px 40px 44px;
+}
+
+.therapist-page .therapist-eyebrow {
+  color: var(--color-ink-muted, #6e6e73);
+  font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", sans-serif);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.therapist-page .therapist-dashboard-heading h1,
+.therapist-page .therapist-page-heading h1,
+.therapist-page .therapist-section-title,
+.therapist-page .therapist-history-modal-heading h2 {
+  font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", sans-serif);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--color-ink-primary, #1d1d1f);
+}
+
+.therapist-page .therapist-dashboard-heading h1,
+.therapist-page .therapist-page-heading h1 {
+  font-size: clamp(2rem, 3.2vw, 2.5rem);
+  line-height: 1.12;
+}
+
+.therapist-page .therapist-section-title {
+  font-size: 1.25rem;
+}
+
+.therapist-page .therapist-subtitle,
+.therapist-page .therapist-status,
+.therapist-page .therapist-history-guidance,
+.therapist-page .therapist-history-event-date {
+  font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", sans-serif);
+  color: var(--color-ink-secondary, #515154);
+}
+
+.therapist-page .therapist-safety-area {
+  border-bottom: 1px solid var(--color-border-subtle, rgba(0, 0, 0, 0.08));
+  padding-bottom: 28px;
+  margin-bottom: 28px;
+}
+
+.therapist-page .therapist-alert-count {
+  font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", sans-serif);
+  background: rgba(166, 56, 66, 0.1);
+  color: #92313d;
+  font-variant-numeric: tabular-nums;
+}
+
+.therapist-page .therapist-list {
+  gap: 12px;
+}
+
+.therapist-page .therapist-list-item {
+  min-height: 0;
+  padding: 18px 52px 18px 20px;
+  border: 1px solid var(--color-border-subtle, rgba(0, 0, 0, 0.08));
+  border-left: 1px solid var(--color-border-subtle, rgba(0, 0, 0, 0.08));
+  border-radius: var(--radius-lg, 16px);
+  background: #ffffff;
+  color: var(--color-ink-primary, #1d1d1f);
+  font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", sans-serif);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+}
+
+.therapist-page .therapist-list-item::after {
+  right: 20px;
+  color: var(--color-ink-muted, #6e6e73);
+  font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", sans-serif);
+  font-size: 1.35rem;
+}
+
+.therapist-page .therapist-list-item:hover {
+  transform: translateY(-1px);
+  border-color: rgba(0, 0, 0, 0.16);
+  border-left-color: rgba(0, 0, 0, 0.16);
+  background: #fafafa;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
+}
+
+.therapist-page .therapist-list-item strong {
+  font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", sans-serif);
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--color-ink-primary, #1d1d1f);
+}
+
+.therapist-page .therapist-list-item span,
+.therapist-page .therapist-list-item .therapist-alert-copy,
+.therapist-page .therapist-list-item .conversation-preview {
+  color: var(--color-ink-secondary, #515154);
+}
+
+.therapist-page .therapist-list-item .conversation-date {
+  color: var(--color-ink-muted, #6e6e73);
+}
+
+.therapist-page .therapist-alert-item,
+.therapist-page .therapist-patient-alert,
+.therapist-page .flagged-conversation-card {
+  border-color: rgba(166, 56, 66, 0.22);
+  border-left: 3px solid #a63842;
+  background: #fffdfd;
+}
+
+.therapist-page .therapist-list-item .therapist-patient-alert-label,
+.therapist-page .therapist-list-item .therapist-alert-severity,
+.therapist-page .therapist-list-item .conversation-flag-label {
+  font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", sans-serif);
+  background: rgba(166, 56, 66, 0.1);
+  color: #92313d;
+}
+
+.therapist-page .therapist-back-button,
+.therapist-page .therapist-history-button,
+.therapist-page .therapist-mark-reviewed-button {
+  font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", sans-serif);
+  border-radius: var(--radius-pill, 999px);
+  border: 1px solid var(--color-border-strong, rgba(0, 0, 0, 0.14));
+  background: #ffffff;
+  color: var(--color-ink-primary, #1d1d1f);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.therapist-page .therapist-back-button:hover,
+.therapist-page .therapist-history-button:hover,
+.therapist-page .therapist-mark-reviewed-button:hover:not(:disabled) {
+  background: #f5f5f7;
+  border-color: rgba(0, 0, 0, 0.24);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06);
+}
+
+.therapist-page .therapist-conversation-alert {
+  border: 1px solid rgba(166, 56, 66, 0.24);
+  border-left: 4px solid #a63842;
+  border-radius: var(--radius-lg, 16px);
+  background: #fff7f8;
+}
+
+.therapist-page .therapist-alerts-label,
+.therapist-page .therapist-conversation-alert-summary,
+.therapist-page .therapist-transcript-divider h2,
+.therapist-page .therapist-message,
+.therapist-page .therapist-message-label,
+.therapist-page .therapist-history-event-severity,
+.therapist-page .therapist-history-event-status,
+.therapist-page .therapist-history-message-label,
+.therapist-page .therapist-history-message-content,
+.therapist-page .therapist-history-done {
+  font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", sans-serif);
+}
+
+.therapist-page .therapist-transcript-divider h2 {
+  color: var(--color-ink-muted, #6e6e73);
+}
+
+.therapist-page .therapist-transcript-divider span {
+  background: var(--color-border-subtle, rgba(0, 0, 0, 0.08));
+}
+
+.therapist-page .therapist-message {
+  border-radius: 18px;
+  color: var(--color-ink-primary, #1d1d1f);
+}
+
+.therapist-page .therapist-message.patient {
+  background: var(--color-accent-primary, #733143);
+  border: 1px solid var(--color-accent-primary, #733143);
+  color: #ffffff;
+}
+
+.therapist-page .therapist-message.patient .therapist-message-label {
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.therapist-page .therapist-message.ai {
+  background: #f2f2f5;
+  border: 1px solid var(--color-border-subtle, rgba(0, 0, 0, 0.08));
+  color: var(--color-ink-primary, #1d1d1f);
+}
+
+.therapist-page .therapist-message.ai .therapist-message-label {
+  color: var(--color-ink-muted, #6e6e73);
+}
+
+.therapist-page .therapist-history-overlay {
+  background: rgba(18, 19, 22, 0.36);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.therapist-page .therapist-history-modal {
+  background: #ffffff;
+  border: 1px solid var(--color-border-subtle, rgba(0, 0, 0, 0.08));
+  border-radius: var(--radius-xl, 22px);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.18);
+  color: var(--color-ink-primary, #1d1d1f);
+}
+
+.therapist-page .therapist-history-modal-header,
+.therapist-page .therapist-history-modal-footer {
+  border-color: var(--color-border-subtle, rgba(0, 0, 0, 0.08));
+  background: #ffffff;
+}
+
+.therapist-page .therapist-history-event {
+  background: #fafafa;
+  border: 1px solid var(--color-border-subtle, rgba(0, 0, 0, 0.08));
+  border-left: 3px solid #a63842;
+  border-radius: var(--radius-md, 12px);
+}
+
+.therapist-page .therapist-history-message {
+  background: #f4f4f6;
+  border-left: 3px solid var(--color-border-strong, rgba(0, 0, 0, 0.16));
+}
+
+.therapist-page .therapist-history-message-content {
+  color: var(--color-ink-primary, #1d1d1f);
+}
+
+
+/* =========================================================
+   WARM CLINICAL APPLE ACCENTS FOR THERAPIST DASHBOARD
+   ========================================================= */
+
+.therapist-page {
+  background: linear-gradient(180deg, #faf5f2 0%, #f5efe9 100%) !important;
+}
+
+.therapist-page .therapist-dashboard-card {
+  background: #fffdfb !important;
+  border: 1px solid rgba(115, 49, 67, 0.13) !important;
+  box-shadow: 0 14px 36px rgba(115, 49, 67, 0.06) !important;
+}
+
+.therapist-page .therapist-eyebrow {
+  color: #6b6f3c !important;
+}
+
+.therapist-page .therapist-dashboard-heading h1,
+.therapist-page .therapist-page-heading h1,
+.therapist-page .therapist-section-title,
+.therapist-page .therapist-history-modal-heading h2 {
+  color: var(--color-accent-primary, #733143) !important;
+}
+
+.therapist-page .therapist-list-item {
+  border-color: rgba(115, 49, 67, 0.12) !important;
+  border-left: 4px solid #7d8952 !important;
+  background: #ffffff !important;
+}
+
+.therapist-page .therapist-list-item:hover {
+  border-color: rgba(115, 49, 67, 0.24) !important;
+  border-left-color: var(--color-accent-primary, #733143) !important;
+  background: #fff9f7 !important;
+  box-shadow: 0 10px 24px rgba(115, 49, 67, 0.08) !important;
+}
+
+.therapist-page .therapist-list-item strong {
+  color: var(--color-accent-primary, #733143) !important;
+}
+
+.therapist-page .therapist-alert-item,
+.therapist-page .therapist-patient-alert,
+.therapist-page .flagged-conversation-card {
+  border-color: rgba(166, 56, 66, 0.26) !important;
+  border-left: 4px solid #a63842 !important;
+  background: #fff8f8 !important;
+}
+
+.therapist-page .therapist-alert-item:hover,
+.therapist-page .therapist-patient-alert:hover,
+.therapist-page .flagged-conversation-card:hover {
+  border-left-color: #8b2832 !important;
+  background: #fff4f5 !important;
+}
+
+.therapist-page .therapist-back-button,
+.therapist-page .therapist-history-button,
+.therapist-page .therapist-mark-reviewed-button {
+  border-color: rgba(115, 49, 67, 0.24) !important;
+  color: var(--color-accent-primary, #733143) !important;
+  background: #fffdfb !important;
+}
+
+.therapist-page .therapist-back-button:hover,
+.therapist-page .therapist-history-button:hover,
+.therapist-page .therapist-mark-reviewed-button:hover:not(:disabled) {
+  background: #f9eef1 !important;
+  border-color: var(--color-accent-primary, #733143) !important;
+}
+
+.therapist-page .therapist-message.patient {
+  background: var(--color-accent-primary, #733143) !important;
+  border-color: var(--color-accent-primary, #733143) !important;
+  color: #ffffff !important;
+}
+
+.therapist-page .therapist-message.ai {
+  background: #f2f4ea !important;
+  border-color: rgba(125, 137, 82, 0.28) !important;
+  color: var(--color-ink-primary, #1d1d1f) !important;
+}
+
+.therapist-page .therapist-message.ai .therapist-message-label {
+  color: #566232 !important;
+}
+
+.therapist-page .therapist-history-summary-complete,
+.therapist-page .therapist-history-event-status.is-reviewed {
+  background: rgba(125, 137, 82, 0.16) !important;
+  color: #4f5b2e !important;
+}
+
+
+/* =========================================================
+   LOW-GLARE, EYE-FRIENDLY POLISH FOR THERAPIST DASHBOARD
+   ========================================================= */
+
+.therapist-page {
+  background: #f6f3ef !important;
+  color: #2b2929 !important;
+}
+
+.therapist-page .therapist-dashboard-card {
+  background: #fcfaf7 !important;
+  border: 1px solid rgba(94, 44, 58, 0.1) !important;
+  box-shadow: 0 8px 24px rgba(45, 32, 36, 0.04) !important;
+}
+
+.therapist-page .therapist-eyebrow {
+  color: #676a42 !important;
+}
+
+.therapist-page .therapist-dashboard-heading h1,
+.therapist-page .therapist-page-heading h1,
+.therapist-page .therapist-section-title,
+.therapist-page .therapist-history-modal-heading h2 {
+  color: #5e2c3a !important;
+}
+
+.therapist-page .therapist-subtitle,
+.therapist-page .therapist-status,
+.therapist-page .therapist-history-guidance,
+.therapist-page .therapist-history-event-date {
+  color: #5d5857 !important;
+  line-height: 1.65;
+}
+
+.therapist-page .therapist-list-item {
+  border-color: rgba(94, 44, 58, 0.09) !important;
+  border-left: 3px solid #7d8858 !important;
+  background: #faf8f5 !important;
+  color: #2b2929 !important;
+  box-shadow: none !important;
+}
+
+.therapist-page .therapist-list-item:hover {
+  transform: translateY(-1px);
+  border-color: rgba(94, 44, 58, 0.18) !important;
+  border-left-color: #6b3544 !important;
+  background: #f5f1ec !important;
+  box-shadow: 0 4px 12px rgba(45, 32, 36, 0.05) !important;
+}
+
+.therapist-page .therapist-list-item strong {
+  color: #5e2c3a !important;
+}
+
+.therapist-page .therapist-list-item span,
+.therapist-page .therapist-list-item .therapist-alert-copy,
+.therapist-page .therapist-list-item .conversation-preview {
+  color: #565150 !important;
+}
+
+.therapist-page .therapist-alert-item,
+.therapist-page .therapist-patient-alert,
+.therapist-page .flagged-conversation-card {
+  border-color: rgba(156, 62, 72, 0.2) !important;
+  border-left: 3px solid #9c3e48 !important;
+  background: #fbf5f5 !important;
+}
+
+.therapist-page .therapist-alert-item:hover,
+.therapist-page .therapist-patient-alert:hover,
+.therapist-page .flagged-conversation-card:hover {
+  background: #f7efef !important;
+}
+
+.therapist-page .therapist-back-button,
+.therapist-page .therapist-history-button,
+.therapist-page .therapist-mark-reviewed-button {
+  border-color: rgba(94, 44, 58, 0.18) !important;
+  color: #5e2c3a !important;
+  background: #fcfaf7 !important;
+  box-shadow: none !important;
+}
+
+.therapist-page .therapist-back-button:hover,
+.therapist-page .therapist-history-button:hover,
+.therapist-page .therapist-mark-reviewed-button:hover:not(:disabled) {
+  background: #f3ecee !important;
+  border-color: rgba(94, 44, 58, 0.32) !important;
+  box-shadow: none !important;
+}
+
+.therapist-page .therapist-message {
+  line-height: 1.72;
+}
+
+.therapist-page .therapist-message.patient {
+  background: #6b3544 !important;
+  border-color: #6b3544 !important;
+  color: #fbf8f9 !important;
+}
+
+.therapist-page .therapist-message.ai {
+  background: #eef0e6 !important;
+  border-color: rgba(125, 136, 88, 0.22) !important;
+  color: #2b2929 !important;
+}
+
+.therapist-page .therapist-history-modal,
+.therapist-page .therapist-history-modal-header,
+.therapist-page .therapist-history-modal-footer {
+  background: #fcfaf7 !important;
+}
+
+.therapist-page .therapist-history-event {
+  background: #f8f5f2 !important;
+}
+
+.therapist-page .therapist-history-message {
+  background: #f1ede8 !important;
+}
+
+
+/* =========================================================
+   ADMIN-ALIGNED THEME FOR THERAPIST DASHBOARD
+   ========================================================= */
+
+.therapist-page {
+  min-height: 100vh;
+  background: var(--color-bg-canvas, #fbf6f2) !important;
+  color: var(--color-ink-primary, #1f1a1c) !important;
+  font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", sans-serif) !important;
+}
+
+.therapist-page .therapist-dashboard-card {
+  background: #ffffff !important;
+  border: 1px solid var(--color-border-subtle, #e6dcd8) !important;
+  border-top: 1px solid var(--color-border-subtle, #e6dcd8) !important;
+  border-radius: var(--radius-xl, 22px) !important;
+  box-shadow: var(--shadow-sm, 0 8px 24px rgba(31, 26, 28, 0.05)) !important;
+  padding: 32px 36px 40px !important;
+}
+
+.therapist-page .therapist-eyebrow {
+  color: var(--color-ink-muted, #6f6568) !important;
+  font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", sans-serif) !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase;
+}
+
+.therapist-page .therapist-dashboard-heading h1,
+.therapist-page .therapist-page-heading h1,
+.therapist-page .therapist-section-title,
+.therapist-page .therapist-history-modal-heading h2 {
+  color: var(--color-ink-primary, #1f1a1c) !important;
+  font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", sans-serif) !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.02em !important;
+}
+
+.therapist-page .therapist-dashboard-heading h1,
+.therapist-page .therapist-page-heading h1 {
+  font-size: clamp(1.95rem, 3vw, 2.4rem) !important;
+  line-height: 1.15 !important;
+}
+
+.therapist-page .therapist-section-title {
+  font-size: 1.15rem !important;
+}
+
+.therapist-page .therapist-subtitle,
+.therapist-page .therapist-status,
+.therapist-page .therapist-history-guidance,
+.therapist-page .therapist-history-event-date {
+  color: var(--color-ink-secondary, #52494c) !important;
+  font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", sans-serif) !important;
+}
+
+.therapist-page .therapist-safety-area {
+  border-bottom: 1px solid var(--color-border-subtle, #e6dcd8) !important;
+  padding-bottom: 24px !important;
+  margin-bottom: 24px !important;
+}
+
+.therapist-page .therapist-alert-count {
+  border-radius: var(--radius-pill, 999px) !important;
+  background: rgba(115, 49, 67, 0.1) !important;
+  color: var(--color-accent-primary, #733143) !important;
+  font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", sans-serif) !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.therapist-page .therapist-list {
+  gap: 10px !important;
+}
+
+.therapist-page .therapist-list-item {
+  min-height: 0 !important;
+  padding: 16px 48px 16px 18px !important;
+  border: 1px solid var(--color-border-subtle, #e6dcd8) !important;
+  border-left: 1px solid var(--color-border-subtle, #e6dcd8) !important;
+  border-radius: var(--radius-lg, 16px) !important;
+  background: #ffffff !important;
+  color: var(--color-ink-primary, #1f1a1c) !important;
+  font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", sans-serif) !important;
+  box-shadow: var(--shadow-xs, 0 2px 6px rgba(31, 26, 28, 0.03)) !important;
+}
+
+.therapist-page .therapist-list-item::after {
+  right: 18px !important;
+  color: var(--color-ink-muted, #6f6568) !important;
+  font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", sans-serif) !important;
+  font-size: 1.3rem !important;
+}
+
+.therapist-page .therapist-list-item:hover {
+  transform: translateY(-1px);
+  border-color: var(--color-border-strong, #d2c3bd) !important;
+  border-left-color: var(--color-border-strong, #d2c3bd) !important;
+  background: #f9f8f6 !important;
+  box-shadow: var(--shadow-sm, 0 6px 16px rgba(31, 26, 28, 0.05)) !important;
+}
+
+.therapist-page .therapist-list-item strong {
+  color: var(--color-ink-primary, #1f1a1c) !important;
+  font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", sans-serif) !important;
+  font-size: 0.98rem !important;
+  font-weight: 600 !important;
+}
+
+.therapist-page .therapist-list-item span,
+.therapist-page .therapist-list-item .therapist-alert-copy,
+.therapist-page .therapist-list-item .conversation-preview {
+  color: var(--color-ink-secondary, #52494c) !important;
+}
+
+.therapist-page .therapist-list-item .conversation-date {
+  color: var(--color-ink-muted, #6f6568) !important;
+}
+
+.therapist-page .therapist-alert-item,
+.therapist-page .therapist-patient-alert,
+.therapist-page .flagged-conversation-card {
+  border-color: rgba(115, 49, 67, 0.24) !important;
+  border-left: 3px solid var(--color-accent-primary, #733143) !important;
+  background: #fffdfd !important;
+}
+
+.therapist-page .therapist-list-item .therapist-patient-alert-label,
+.therapist-page .therapist-list-item .therapist-alert-severity,
+.therapist-page .therapist-list-item .conversation-flag-label {
+  border-radius: var(--radius-pill, 999px) !important;
+  background: rgba(115, 49, 67, 0.1) !important;
+  color: var(--color-accent-primary, #733143) !important;
+  font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", sans-serif) !important;
+}
+
+.therapist-page .therapist-back-button,
+.therapist-page .therapist-history-button,
+.therapist-page .therapist-mark-reviewed-button {
+  border-radius: var(--radius-pill, 999px) !important;
+  border: 1px solid var(--color-border-strong, #d2c3bd) !important;
+  background: #ffffff !important;
+  color: var(--color-ink-primary, #1f1a1c) !important;
+  font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", sans-serif) !important;
+  box-shadow: none !important;
+}
+
+.therapist-page .therapist-back-button:hover,
+.therapist-page .therapist-history-button:hover,
+.therapist-page .therapist-mark-reviewed-button:hover:not(:disabled) {
+  background: #f9f8f6 !important;
+  border-color: var(--color-accent-primary, #733143) !important;
+  color: var(--color-accent-primary, #733143) !important;
+}
+
+.therapist-page .therapist-conversation-alert {
+  border: 1px solid rgba(115, 49, 67, 0.24) !important;
+  border-left: 4px solid var(--color-accent-primary, #733143) !important;
+  border-radius: var(--radius-lg, 16px) !important;
+  background: #f9f8f6 !important;
+}
+
+.therapist-page .therapist-alerts-label {
+  color: var(--color-accent-primary, #733143) !important;
+}
+
+.therapist-page .therapist-transcript-divider h2 {
+  color: var(--color-ink-muted, #6f6568) !important;
+}
+
+.therapist-page .therapist-transcript-divider span {
+  background: var(--color-border-subtle, #e6dcd8) !important;
+}
+
+.therapist-page .therapist-message {
+  border-radius: 18px !important;
+  font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", sans-serif) !important;
+}
+
+.therapist-page .therapist-message.patient {
+  background: var(--color-accent-primary, #733143) !important;
+  border: 1px solid var(--color-accent-primary, #733143) !important;
+  color: #ffffff !important;
+}
+
+.therapist-page .therapist-message.patient .therapist-message-label {
+  color: rgba(255, 255, 255, 0.8) !important;
+}
+
+.therapist-page .therapist-message.ai {
+  background: #f9f8f6 !important;
+  border: 1px solid var(--color-border-subtle, #e6dcd8) !important;
+  color: var(--color-ink-primary, #1f1a1c) !important;
+}
+
+.therapist-page .therapist-message.ai .therapist-message-label {
+  color: var(--color-ink-muted, #6f6568) !important;
+}
+
+.therapist-page .therapist-history-overlay {
+  background: rgba(18, 19, 22, 0.34) !important;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.therapist-page .therapist-history-modal,
+.therapist-page .therapist-history-modal-header,
+.therapist-page .therapist-history-modal-footer {
+  background: #ffffff !important;
+  border-color: var(--color-border-subtle, #e6dcd8) !important;
+}
+
+.therapist-page .therapist-history-modal {
+  border: 1px solid var(--color-border-subtle, #e6dcd8) !important;
+  border-radius: var(--radius-xl, 22px) !important;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.16) !important;
+}
+
+.therapist-page .therapist-history-event {
+  background: #f9f8f6 !important;
+  border: 1px solid var(--color-border-subtle, #e6dcd8) !important;
+  border-left: 3px solid var(--color-accent-primary, #733143) !important;
+  border-radius: var(--radius-md, 12px) !important;
+}
+
+.therapist-page .therapist-history-message {
+  background: #ffffff !important;
+  border: 1px solid var(--color-border-subtle, #e6dcd8) !important;
+  border-left: 3px solid var(--color-accent-primary, #733143) !important;
+  border-radius: var(--radius-md, 12px) !important;
+}
+
+
+/* =========================================================
+   ADMIN-PARITY BENTO HEADER & 2-COLUMN PATIENT GRID
+   ========================================================= */
+
+.therapist-page .therapist-dashboard-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 20px;
+  max-width: none !important;
+  margin: 0 0 28px !important;
+  padding-bottom: 22px;
+  border-bottom: 1px solid var(--color-border-subtle, #e6dcd8);
+  text-align: left !important;
+}
+
+.therapist-page .therapist-dashboard-heading h1 {
+  color: var(--color-accent-primary, #733143) !important;
+  font-size: clamp(2rem, 3.1vw, 2.5rem) !important;
+}
+
+.therapist-page .therapist-kpi-strip {
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.therapist-page .therapist-kpi-card {
+  min-width: 156px;
+  padding: 14px 18px;
+  background: #f9f8f6;
+  border: 1px solid var(--color-border-subtle, #e6dcd8);
+  border-radius: var(--radius-lg, 16px);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.therapist-page .therapist-kpi-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-ink-muted, #6f6568);
+}
+
+.therapist-page .therapist-kpi-value {
+  font-size: 1.55rem;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--color-ink-primary, #1f1a1c);
+  font-variant-numeric: tabular-nums;
+}
+
+.therapist-page .therapist-kpi-meta {
+  font-size: 12px;
+  color: var(--color-ink-secondary, #52494c);
+}
+
+.therapist-page .therapist-patients-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 14px !important;
+}
+
+@media (max-width: 820px) {
+  .therapist-page .therapist-patients-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .therapist-page .therapist-kpi-strip {
+    width: 100%;
+  }
+
+  .therapist-page .therapist-kpi-card {
+    flex: 1 1 140px;
+  }
+}
+
+
+/* =========================================================
+   THERAPIST CONVERSATION TRANSCRIPT REFINEMENT
+   ========================================================= */
+
+.therapist-page .therapist-conversation-content {
+  max-width: 920px;
+  margin: 0 auto;
+}
+
+.therapist-page .therapist-conversation-heading h1 {
+  color: var(--color-accent-primary, #733143) !important;
+}
+
+.therapist-page .therapist-conversation-alert {
+  background: #fdf6f7 !important;
+  border-color: rgba(115, 49, 67, 0.22) !important;
+  border-left: 4px solid #9c3e48 !important;
+  padding: 16px 20px !important;
+}
+
+.therapist-page .therapist-transcript {
+  gap: 16px !important;
+}
+
+.therapist-page .therapist-message {
+  max-width: min(680px, 82%) !important;
+  padding: 16px 20px !important;
+  border-radius: 18px !important;
+}
+
+.therapist-page .therapist-message.patient {
+  border-bottom-right-radius: 6px !important;
+}
+
+.therapist-page .therapist-message.ai {
+  background: #f4f5ee !important;
+  border: 1px solid rgba(125, 136, 88, 0.24) !important;
+  border-bottom-left-radius: 6px !important;
+}
+
+.therapist-page .therapist-message.ai .therapist-message-label {
+  color: #5b6538 !important;
+}
+
+.therapist-page .therapist-message-content p {
+  margin: 0 0 8px !important;
+}
+
+.therapist-page .therapist-message-content p:last-child {
+  margin-bottom: 0 !important;
+}
+
+
+/* =========================================================
+   PER-MESSAGE TIMESTAMPS IN TRANSCRIPT
+   ========================================================= */
+
+.therapist-page .therapist-message-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.therapist-page .therapist-message-header .therapist-message-label {
+  margin: 0 !important;
+}
+
+.therapist-page .therapist-message-time {
+  font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", sans-serif);
+  font-size: 0.72rem;
+  font-weight: 500;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.therapist-page .therapist-message.patient .therapist-message-time {
+  color: rgba(255, 255, 255, 0.76);
+}
+
+.therapist-page .therapist-message.ai .therapist-message-time {
+  color: var(--color-ink-muted, #6f6568);
+}
+
+
+/* =========================================================
+   PATIENT SEARCH & ALERT FILTER BAR
+   ========================================================= */
+
+.therapist-page .therapist-patients-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  margin-bottom: 16px;
+}
+
+.therapist-page .therapist-patients-header .therapist-section-title {
+  margin: 0 !important;
+}
+
+.therapist-page .therapist-filter-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.therapist-page .therapist-search-input {
+  min-width: 220px;
+  height: 38px;
+  padding: 0 14px;
+  border: 1px solid var(--color-border-strong, #d2c3bd);
+  border-radius: var(--radius-pill, 999px);
+  background: #ffffff;
+  color: var(--color-ink-primary, #1f1a1c);
+  font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", sans-serif);
+  font-size: 0.85rem;
+  outline: none;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.therapist-page .therapist-search-input:focus {
+  border-color: var(--color-accent-primary, #733143);
+  box-shadow: 0 0 0 3px rgba(115, 49, 67, 0.12);
+}
+
+.therapist-page .therapist-filter-pill {
+  height: 38px;
+  padding: 0 14px;
+  border: 1px solid var(--color-border-strong, #d2c3bd);
+  border-radius: var(--radius-pill, 999px);
+  background: #ffffff;
+  color: var(--color-ink-secondary, #52494c);
+  font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", sans-serif);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.therapist-page .therapist-filter-pill:hover {
+  background: #f9f8f6;
+  border-color: var(--color-accent-primary, #733143);
+  color: var(--color-accent-primary, #733143);
+}
+
+.therapist-page .therapist-filter-pill.is-active {
+  background: var(--color-accent-primary, #733143);
+  border-color: var(--color-accent-primary, #733143);
+  color: #ffffff;
+}
+
+@media (max-width: 640px) {
+  .therapist-page .therapist-filter-controls,
+  .therapist-page .therapist-search-input {
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+
+/* =========================================================
+   FILTER STATUS, SESSION SEARCH & BROWSER SESSION NOTES
+   ========================================================= */
+
+.therapist-page .therapist-clear-button {
+  height: 38px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill, 999px);
+  background: transparent;
+  color: var(--color-accent-primary, #733143);
+  font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", sans-serif);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.therapist-page .therapist-clear-button:hover {
+  background: rgba(115, 49, 67, 0.08);
+}
+
+.therapist-page .therapist-filter-count {
+  margin: 0 0 12px;
+  font-size: 0.8rem;
+  color: var(--color-ink-muted, #6f6568);
+  font-variant-numeric: tabular-nums;
+}
+
+.therapist-page .therapist-filter-summary-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.therapist-page .therapist-conv-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.therapist-page .therapist-conv-toolbar .therapist-search-input {
+  flex: 1 1 240px;
+}
+
+.therapist-page .therapist-session-notes-card {
+  margin-top: 28px;
+  padding: 20px 22px;
+  background: #f9f8f6;
+  border: 1px solid var(--color-border-subtle, #e6dcd8);
+  border-radius: var(--radius-lg, 16px);
+}
+
+.therapist-page .therapist-session-notes-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.therapist-page .therapist-session-notes-header h3 {
+  margin: 2px 0 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--color-ink-primary, #1f1a1c);
+}
+
+.therapist-page .therapist-note-saved {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: #5b6538;
+  font-variant-numeric: tabular-nums;
+}
+
+.therapist-page .therapist-session-notes-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  border: 1px solid var(--color-border-strong, #d2c3bd);
+  border-radius: var(--radius-md, 12px);
+  background: #ffffff;
+  color: var(--color-ink-primary, #1f1a1c);
+  font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", sans-serif);
+  font-size: 0.88rem;
+  line-height: 1.5;
+  resize: vertical;
+  outline: none;
+}
+
+.therapist-page .therapist-session-notes-textarea:focus {
+  border-color: var(--color-accent-primary, #733143);
+  box-shadow: 0 0 0 3px rgba(115, 49, 67, 0.12);
+}
+
+.therapist-page .therapist-session-notes-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 10px;
+}
+
+.therapist-sort-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.therapist-sort-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #72676b;
+}
+
+.therapist-sort-pill {
+  height: 26px;
+  padding: 0 10px;
+  border: 1px solid #d5cbc6;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #4f4649;
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.therapist-sort-pill.is-active {
+  background: #733143;
+  border-color: #733143;
+  color: #ffffff;
+}
+
+.therapist-message.is-highlighted {
+  outline: 2px solid #733143;
+  box-shadow: 0 0 0 4px rgba(115, 49, 67, 0.14);
+}
+
+.therapist-history-guidance-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.therapist-jump-turn-button {
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid #733143;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #733143;
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.therapist-jump-turn-button:hover {
+  background: #733143;
+  color: #ffffff;
+}
+
+
+/* Smooth Apple-inspired page & view transitions */
+@keyframes anchorPageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.chat-page,
+.therapist-page,
+.therapist-conversation-view,
+.admin-panel,
+.admin-dashboard-content {
+  animation: anchorPageEnter 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chat-page,
+  .therapist-page,
+  .therapist-conversation-view,
+  .admin-panel,
+  .admin-dashboard-content {
+    animation: none;
+  }
+}
+
+
+/* Helpful therapist triage & modal micro-animations */
+@keyframes anchorSoftPop {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes anchorFlagPulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(115, 49, 67, 0.28);
+  }
+  70% {
+    box-shadow: 0 0 0 6px rgba(115, 49, 67, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(115, 49, 67, 0);
+  }
+}
+
+.therapist-alert-item,
+.therapist-conversation-alert,
+.therapist-message {
+  animation: anchorSoftPop 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.therapist-history-modal {
+  animation: anchorSoftPop 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.therapist-jump-turn-button:focus-visible,
+.conversation-flag-label {
+  animation: anchorFlagPulse 1.8s ease-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .therapist-alert-item,
+  .therapist-conversation-alert,
+  .therapist-message,
+  .therapist-history-modal,
+  .therapist-jump-turn-button:focus-visible,
+  .conversation-flag-label {
+    animation: none;
+  }
+}
+
+
+/* Calming therapist workspace settle & card glide */
+@keyframes anchorGentleSettle {
+  from {
+    opacity: 0;
+    transform: translateY(9px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.therapist-dashboard-card,
+.therapist-session-notes-card {
+  animation: anchorGentleSettle 340ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.therapist-list-item {
+  transition:
+    transform 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 220ms ease,
+    border-color 220ms ease,
+    box-shadow 220ms ease;
+}
+
+.therapist-list-item:hover {
+  transform: translateY(-1px);
+}
+
+.conversation-flag-label {
+  animation-duration: 2.8s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .therapist-dashboard-card,
+  .therapist-session-notes-card,
+  .therapist-list-item {
+    animation: none;
+    transition: none;
+  }
+}
