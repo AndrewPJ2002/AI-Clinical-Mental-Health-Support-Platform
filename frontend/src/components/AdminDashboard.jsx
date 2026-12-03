@@ -38,11 +38,6 @@ function AdminDashboard({ onLogout }) {
   const [safetyActivity, setSafetyActivity] = useState([])
   const [systemMetadata, setSystemMetadata] = useState(null)
   const [newDocumentName, setNewDocumentName] = useState('')
-  const [retrievalQuery, setRetrievalQuery] = useState('')
-  const [retrievalResults, setRetrievalResults] = useState([])
-  const [retrievalContext, setRetrievalContext] = useState('')
-  const [retrievalLoading, setRetrievalLoading] = useState(false)
-  const [newDocumentContent, setNewDocumentContent] = useState('')
 
   const [moderationRules, setModerationRules] = useState([])
   const [savingRule, setSavingRule] = useState(null)
@@ -62,6 +57,8 @@ function AdminDashboard({ onLogout }) {
   const [selectedTherapists, setSelectedTherapists] = useState({})
   const [activeTab, setActiveTab] = useState('dashboard')
   const [userRoleFilter, setUserRoleFilter] = useState('all')
+  const [adminSearchQuery, setAdminSearchQuery] = useState('')
+  const [lastRefreshedAt, setLastRefreshedAt] = useState(null)
   const [showBackToDashboard, setShowBackToDashboard] = useState(false)
   const [originalDocumentContent, setOriginalDocumentContent] = useState('')
   const [loading, setLoading] = useState(true)
@@ -70,15 +67,19 @@ function AdminDashboard({ onLogout }) {
   const [showKnowledgeSources, setShowKnowledgeSources] = useState(false)
   const [selectedSource, setSelectedSource] = useState('')
   const [documentContent, setDocumentContent] = useState('')
-  const [savingKnowledge, setSavingKnowledge] = useState(false)
+  const [savingKnowledge] = useState(false)
   const [knowledgeSaving, setKnowledgeSaving] = useState(false)
   const [selectedCategory,setSelectedCategory] = useState('')
   const [selectedUploadFile, setSelectedUploadFile] = useState(null)
+  const [isUploading, setIsUploading] = useState(false)
   const [showAddDocumentModal, setShowAddDocumentModal] = useState(false)
   const [newDocumentCategory, setNewDocumentCategory] = useState('')
   const [knowledgeDocuments, setKnowledgeDocuments] = useState({})
+  // Initial dashboard load is intentionally performed once on mount.
   useEffect(() => {
     loadAdminData()
+    // Intentionally load admin data once when the dashboard mounts.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
   //navigate(`/knowledge-base/${source}`)
   async function apiRequest(path, options = {}) {
@@ -160,6 +161,7 @@ function AdminDashboard({ onLogout }) {
       setAssignments(assignmentsData.assignments || [])
       setSafetyActivity(safetyData.activity || [])
       setSystemMetadata(systemData)
+      setLastRefreshedAt(new Date())
       setModerationRules(rulesData.rules || [])
 
       try {
@@ -206,38 +208,6 @@ function AdminDashboard({ onLogout }) {
       setError(err.message)
     }
   }*/
-
-  async function runRetrievalTest() {
-    if (!retrievalQuery.trim()) {
-      return
-    }
-
-    setRetrievalLoading(true)
-
-    try {
-      const data = await apiRequest(
-        '/knowledge-base/test',
-        {
-         method: 'POST',
-          body: JSON.stringify({
-            query: retrievalQuery,
-          }),
-        }
-      )
-
-      setRetrievalResults(
-        data.documents || []
-      )
-
-      setRetrievalContext(
-        data.context || ''
-      )
-    } catch (err) {
-      setError(err.message)
-    } finally {
-      setRetrievalLoading(false)
-    }
-  } 
 
   async function refreshAssignmentsAndSummary() {
     const [summaryData, assignmentsData] = await Promise.all([
@@ -354,6 +324,10 @@ function AdminDashboard({ onLogout }) {
   }*/
 
   async function uploadKnowledgeDocument() {
+    if (isUploading) return
+
+    const filename = newDocumentName.trim()
+
     if (!selectedUploadFile) {
       setError('Please select a Markdown (.md) or text (.txt) file.')
       return
@@ -364,15 +338,23 @@ function AdminDashboard({ onLogout }) {
       return
     }
 
-    if (!/\.(md|txt)$/i.test(selectedUploadFile.name)) {
+    if (!/\.(?:md|txt)$/i.test(selectedUploadFile.name)) {
       setError('Only Markdown (.md) and text (.txt) files are supported.')
       return
     }
 
-    const formData = new FormData()
+    if (!filename) {
+      setError('Please enter a name for the document.')
+      return
+    }
 
-    formData.append('file', selectedUploadFile)
-    formData.append('category', newDocumentCategory)
+    if (!/^[A-Za-z0-9][A-Za-z0-9._-]{0,119}\.(?:md|txt)$/i.test(filename)) {
+      setError('Use a valid filename ending in .md or .txt. Avoid spaces and special characters.')
+      return
+    }
+
+    setError('')
+    setIsUploading(true)
 
     try {
       const token = sessionStorage.getItem('access_token')
@@ -380,6 +362,19 @@ function AdminDashboard({ onLogout }) {
         onLogout()
         throw new Error('Your session has ended.')
       }
+
+      const uploadFile = new File(
+        [selectedUploadFile],
+        filename,
+        {
+          type: selectedUploadFile.type,
+          lastModified: selectedUploadFile.lastModified,
+        }
+      )
+
+      const formData = new FormData()
+      formData.append('file', uploadFile, filename)
+      formData.append('category', newDocumentCategory)
 
       const response = await fetch(
         `${API_URL}/knowledge-base/upload`,
@@ -412,10 +407,15 @@ function AdminDashboard({ onLogout }) {
         throw new Error(message)
       }
 
+      setSelectedUploadFile(null)
+      setNewDocumentName('')
+      setNewDocumentCategory('')
       setShowAddDocumentModal(false)
       await loadAdminData()
     } catch (err) {
-      setError(err.message)
+      setError(err.message || 'The knowledge-base document could not be uploaded.')
+    } finally {
+      setIsUploading(false)
     }
   }
 
@@ -606,12 +606,18 @@ function AdminDashboard({ onLogout }) {
   }
 
   const filteredUsers = useMemo(() => {
-    if (userRoleFilter === 'all') {
-      return users
-    }
-
-    return users.filter((user) => user.role === userRoleFilter)
-  }, [users, userRoleFilter])
+    const q = adminSearchQuery.trim().toLowerCase()
+    return users.filter((user) => {
+      if (userRoleFilter !== 'all' && user.role !== userRoleFilter) {
+        return false
+      }
+      if (!q) return true
+      const name = `${user.first_name || ''} ${user.last_name || ''}`.toLowerCase()
+      const email = (user.email || '').toLowerCase()
+      const role = (user.role || '').toLowerCase()
+      return name.includes(q) || email.includes(q) || role.includes(q)
+    })
+  }, [users, userRoleFilter, adminSearchQuery])
   const sourceDocumentCount =
     Object.values(knowledgeDocuments).reduce(
       (total, documents) =>
@@ -642,7 +648,22 @@ function AdminDashboard({ onLogout }) {
             </div>
           </div>
 
-          <button
+          <div className="admin-refresh-meta">
+              {lastRefreshedAt && (
+                <span className="admin-last-refreshed">
+                  Updated {lastRefreshedAt.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}
+                </span>
+              )}
+              <button
+                type="button"
+                className="admin-refresh-button"
+                onClick={() => loadAdminData()}
+                disabled={loading}
+              >
+                Refresh
+              </button>
+            </div>
+            <button
             type="button"
             className="chat-secondary-button"
             onClick={onLogout}
@@ -683,6 +704,8 @@ function AdminDashboard({ onLogout }) {
           </div>
         </div>
 
+
+
         <button
           type="button"
           className="chat-secondary-button"
@@ -694,7 +717,8 @@ function AdminDashboard({ onLogout }) {
 
       <main className="admin-main">
         <section className="admin-panel">
-          <div className="admin-page-intro">
+          <div className="admin-page-intro admin-page-intro-row">
+            <div className="admin-page-intro-copy">
             <h1>
               Operations Center
             </h1>
@@ -702,6 +726,22 @@ function AdminDashboard({ onLogout }) {
             <p>
               Manage users, therapist assignments, and safety activity.
             </p>
+            </div>
+        <div className="admin-refresh-meta">
+          {lastRefreshedAt && (
+            <span className="admin-last-refreshed">
+              Updated {lastRefreshedAt.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}
+            </span>
+          )}
+          <button
+            type="button"
+            className="admin-refresh-button"
+            onClick={() => loadAdminData()}
+            disabled={loading}
+          >
+            Refresh
+          </button>
+        </div>
           </div>
 
           <nav
@@ -767,7 +807,7 @@ function AdminDashboard({ onLogout }) {
             </button>
           </nav>
 
-          {error && (
+          {error && !showAddDocumentModal && (
             <div
               className="admin-error"
               role="alert"
@@ -776,7 +816,7 @@ function AdminDashboard({ onLogout }) {
             </div>
           )}
 
-          {activeTab !== 'dashboard' && (
+          {activeTab !== 'dashboard' && showBackToDashboard && (
             <div className="admin-back-row">
               <button
                 type="button"
@@ -805,133 +845,202 @@ function AdminDashboard({ onLogout }) {
             </div>
           )}
 
-          {activeTab === 'dashboard' && (
-            <div className="admin-dashboard-content">
-              <div className="admin-metric-grid">
-                <button
-                  type="button"
-                  className="admin-metric-card"
-                  onClick={() => openUsers('patient', true)}
-                >
-                  <span className="admin-card-chevron">
-                    ›
-                  </span>
+          {activeTab === 'dashboard' && (() => {
+            const aiUsage = systemMetadata?.system?.ai_usage || {}
+            const totalTokens = Number(aiUsage.total_tokens ?? 0)
+            const inputTokens = Number(aiUsage.input_tokens ?? 0)
+            const outputTokens = Number(aiUsage.output_tokens ?? 0)
+            const tokenSum = inputTokens + outputTokens
+            const inputShare = tokenSum > 0 ? Math.round((inputTokens / tokenSum) * 100) : 0
+            const outputShare = tokenSum > 0 ? 100 - inputShare : 0
+            const activeModelName = aiSettings?.model || systemMetadata?.system?.ai_model || 'Configured Model'
+            const unreviewedFlags = Number(summary?.unreviewed_flags ?? 0)
 
-                  <span className="admin-metric-number">
-                    {summary?.active_patients ?? 0}
-                  </span>
+            return (
+              <div className="admin-dashboard-content">
+                <section className="admin-usage-spotlight" aria-label="API Spend and Usage Overview">
+                  <div className="admin-usage-primary">
+                    <div className="admin-usage-header-row">
+                      <span className="admin-eyebrow-pill">AI Operations &amp; Spend</span>
+                      <span className={`admin-status-pill ${aiSettings?.is_enabled ? 'is-live' : 'is-paused'}`}>
+                        <span className="admin-status-dot" />
+                        {aiSettings?.is_enabled ? 'AI Active' : 'AI Paused'} · {activeModelName}
+                      </span>
+                    </div>
 
-                  <span className="admin-metric-label">
-                    Active Patients
-                  </span>
-                </button>
+                    <div className="admin-cost-hero">
+                      <div>
+                        <span className="admin-cost-caption">Cumulative API Spend (USD)</span>
+                        <div className="admin-cost-value tabular-nums">
+                          {formatUsdCost(aiUsage.cost_usd ?? 0)}
+                        </div>
+                        {aiUsage.cost_uses_fallback_rates && (
+                          <p className="admin-cost-footnote">
+                            Estimated using {aiUsage.fallback_model} fallback rates
+                          </p>
+                        )}
+                      </div>
 
-                <button
-                  type="button"
-                  className="admin-metric-card"
-                  onClick={() => openUsers('therapist', true)}
-                >
-                  <span className="admin-card-chevron">
-                    ›
-                  </span>
+                      <button
+                        type="button"
+                        className="admin-ghost-pill-button"
+                        onClick={() => openDashboardSection('system')}
+                      >
+                        Configure Provider ›
+                      </button>
+                    </div>
+                  </div>
 
-                  <span className="admin-metric-number">
-                    {summary?.active_therapists ?? 0}
-                  </span>
+                  <div className="admin-usage-secondary">
+                    <div className="admin-token-header">
+                      <span className="admin-token-title">Token Volume Breakdown</span>
+                      <span className="admin-token-total tabular-nums">
+                        {totalTokens.toLocaleString()} total tokens
+                      </span>
+                    </div>
 
-                  <span className="admin-metric-label">
-                    Active Therapists
-                  </span>
-                </button>
+                    <div className="admin-token-bar" role="img" aria-label={`Input tokens ${inputShare}%, Output tokens ${outputShare}%`}>
+                      <span
+                        className="admin-token-bar-input"
+                        style={{ width: `${tokenSum > 0 ? Math.max(inputShare, 4) : 0}%` }}
+                      />
+                      <span
+                        className="admin-token-bar-output"
+                        style={{ width: `${tokenSum > 0 ? Math.max(outputShare, 4) : 0}%` }}
+                      />
+                    </div>
 
-                <button
-                  type="button"
-                  className="admin-metric-card"
-                  onClick={() =>
-                    openDashboardSection('assignments')
-                  }
-                >
-                  <span className="admin-card-chevron">
-                    ›
-                  </span>
+                    <div className="admin-token-legend">
+                      <div className="admin-token-stat">
+                        <span className="admin-token-label-row">
+                          <span className="admin-legend-dot is-input" />
+                          <span>Input</span>
+                        </span>
+                        <strong className="tabular-nums">
+                          {inputTokens.toLocaleString()} ({inputShare}%)
+                        </strong>
+                      </div>
+                      <div className="admin-token-stat">
+                        <span className="admin-token-label-row">
+                          <span className="admin-legend-dot is-output" />
+                          <span>Output</span>
+                        </span>
+                        <strong className="tabular-nums">
+                          {outputTokens.toLocaleString()} ({outputShare}%)
+                        </strong>
+                      </div>
+                    </div>
+                  </div>
+                </section>
 
-                  <span className="admin-metric-number">
-                    {summary?.assignments ?? 0}
-                  </span>
-
-                  <span className="admin-metric-label">
-                    Current Assignments
-                  </span>
-                </button>
-
-                <button
-                  type="button"
-                  className="admin-metric-card"
-                  onClick={() =>
-                    openDashboardSection('safety')
-                  }
-                >
-                  <span className="admin-card-chevron">
-                    ›
-                  </span>
-
-                  <span className="admin-metric-number">
-                    {summary?.unreviewed_flags ?? 0}
-                  </span>
-
-                  <span className="admin-metric-label">
-                    Unreviewed Safety Flags
-                  </span>
-                </button>
-              </div>
-
-              <section className="admin-section">
-                <h2>
-                  Quick Actions
-                </h2>
-
-                <div className="admin-action-grid">
+                <div className="admin-metric-grid">
                   <button
                     type="button"
-                    className="admin-action-card"
-                    onClick={() =>
-                      openDashboardSection('assignments')
-                    }
+                    className="admin-metric-card"
+                    onClick={() => openUsers('patient', true)}
                   >
-                    <span className="admin-action-chevron">
-                      ›
+                    <div className="admin-metric-top">
+                      <span className="admin-metric-label">Active Patients</span>
+                      <span className="admin-card-chevron">›</span>
+                    </div>
+                    <span className="admin-metric-number tabular-nums">
+                      {summary?.active_patients ?? 0}
                     </span>
-
-                    <span className="admin-action-title">
-                      Patient Assignments
-                    </span>
-
-                    <span className="admin-action-description">
-                      Assign and reassign patients to therapists.
-                    </span>
+                    <span className="admin-metric-hint">Enrolled client accounts</span>
                   </button>
 
                   <button
                     type="button"
-                    className="admin-action-card"
-                    onClick={() => openUsers('all', true)}
+                    className="admin-metric-card"
+                    onClick={() => openUsers('therapist', true)}
                   >
-                    <span className="admin-action-chevron">
-                      ›
+                    <div className="admin-metric-top">
+                      <span className="admin-metric-label">Active Therapists</span>
+                      <span className="admin-card-chevron">›</span>
+                    </div>
+                    <span className="admin-metric-number tabular-nums">
+                      {summary?.active_therapists ?? 0}
                     </span>
+                    <span className="admin-metric-hint">Verified clinical reviewers</span>
+                  </button>
 
-                    <span className="admin-action-title">
-                      User Directory
+                  <button
+                    type="button"
+                    className="admin-metric-card"
+                    onClick={() => openDashboardSection('assignments')}
+                  >
+                    <div className="admin-metric-top">
+                      <span className="admin-metric-label">Current Assignments</span>
+                      <span className="admin-card-chevron">›</span>
+                    </div>
+                    <span className="admin-metric-number tabular-nums">
+                      {summary?.assignments ?? 0}
                     </span>
+                    <span className="admin-metric-hint">Active care pairings</span>
+                  </button>
 
-                    <span className="admin-action-description">
-                      Review patient, therapist, and administrator accounts.
+                  <button
+                    type="button"
+                    className={`admin-metric-card ${unreviewedFlags > 0 ? 'has-alert' : ''}`}
+                    onClick={() => openDashboardSection('safety')}
+                  >
+                    <div className="admin-metric-top">
+                      <span className="admin-metric-label">Unreviewed Safety Flags</span>
+                      <span className="admin-card-chevron">›</span>
+                    </div>
+                    <span className="admin-metric-number tabular-nums">
+                      {unreviewedFlags}
+                    </span>
+                    <span className="admin-metric-hint">
+                      {unreviewedFlags > 0 ? 'Requires clinical attention' : 'All alerts reviewed'}
                     </span>
                   </button>
                 </div>
-              </section>
-            </div>
-          )}
+
+                <section className="admin-section">
+                  <h2>Quick Actions</h2>
+
+                  <div className="admin-action-grid">
+                    <button
+                      type="button"
+                      className="admin-action-card"
+                      onClick={() => openDashboardSection('assignments')}
+                    >
+                      <span className="admin-action-chevron">›</span>
+                      <span className="admin-action-title">Patient Assignments</span>
+                      <span className="admin-action-description">
+                        Assign and reassign patients to therapists.
+                      </span>
+                    </button>
+
+                    <button
+                      type="button"
+                      className="admin-action-card"
+                      onClick={() => openUsers('all', true)}
+                    >
+                      <span className="admin-action-chevron">›</span>
+                      <span className="admin-action-title">User Directory</span>
+                      <span className="admin-action-description">
+                        Review patient, therapist, and administrator accounts.
+                      </span>
+                    </button>
+
+                    <button
+                      type="button"
+                      className="admin-action-card"
+                      onClick={() => openDashboardSection('safety')}
+                    >
+                      <span className="admin-action-chevron">›</span>
+                      <span className="admin-action-title">Safety &amp; Moderation</span>
+                      <span className="admin-action-description">
+                        Audit flagged messages and manage red-flag detection categories.
+                      </span>
+                    </button>
+                  </div>
+                </section>
+              </div>
+            )
+          })()}
 
           {activeTab === 'assignments' && (
             <section className="admin-content-section">
@@ -1084,6 +1193,14 @@ function AdminDashboard({ onLogout }) {
               </div>
 
               <div className="admin-filter-row">
+                <input
+                  type="search"
+                  className="admin-search-input"
+                  value={adminSearchQuery}
+                  onChange={(e) => setAdminSearchQuery(e.target.value)}
+                  placeholder="Search name, email, or role..."
+                  aria-label="Search users"
+                />
                 <button
                   type="button"
                   className={`admin-filter-button ${
@@ -1279,25 +1396,75 @@ function AdminDashboard({ onLogout }) {
                   <p>Choose which returned categories contribute to risk level and set their severity. Medium and high results create safety activity and therapist notifications; low results do not. Category names are provided by your model provider.</p>
                 </div>
               </div>
-              <div className="admin-table-wrapper">
-                <table className="admin-table">
-                  <thead><tr><th>Category</th><th>Enabled</th><th>Severity</th><th>Action</th></tr></thead>
+              <div className="admin-table-wrapper admin-rules-wrapper">
+                <table className="admin-table admin-rules-table">
+                  <thead>
+                    <tr>
+                      <th>Category</th>
+                      <th>Enabled</th>
+                      <th>Severity</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
                   <tbody>
                     {moderationRules.map((rule) => (
-                      <tr key={rule.category}>
-                        <td><strong>{rule.label}</strong><br /><small>{rule.category}</small></td>
-                        <td>
-                          <input aria-label={`Enable ${rule.label}`} type="checkbox" checked={rule.is_enabled}
-                            onChange={(event) => setModerationRules((current) => current.map((item) => item.category === rule.category ? { ...item, is_enabled: event.target.checked } : item))} />
+                      <tr
+                        key={rule.category}
+                        className={`admin-rule-row ${rule.is_enabled ? 'is-enabled' : 'is-disabled'}`}
+                      >
+                        <td className="admin-rule-category-cell">
+                          <div className="admin-rule-title-line">
+                            <strong className="admin-rule-label">{rule.label}</strong>
+                            <code className="admin-rule-key">{rule.category}</code>
+                          </div>
                         </td>
-                        <td>
-                          <select aria-label={`${rule.label} severity`} value={rule.severity}
-                            onChange={(event) => setModerationRules((current) => current.map((item) => item.category === rule.category ? { ...item, severity: event.target.value } : item))}>
-                            <option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option>
+                        <td className="admin-rule-toggle-cell">
+                          <input
+                            aria-label={`Enable ${rule.label}`}
+                            type="checkbox"
+                            className="admin-apple-switch"
+                            checked={rule.is_enabled}
+                            onChange={(event) =>
+                              setModerationRules((current) =>
+                                current.map((item) =>
+                                  item.category === rule.category
+                                    ? { ...item, is_enabled: event.target.checked }
+                                    : item
+                                )
+                              )
+                            }
+                          />
+                        </td>
+                        <td className="admin-rule-severity-cell">
+                          <select
+                            aria-label={`${rule.label} severity`}
+                            className="admin-rule-select"
+                            value={rule.severity}
+                            onChange={(event) =>
+                              setModerationRules((current) =>
+                                current.map((item) =>
+                                  item.category === rule.category
+                                    ? { ...item, severity: event.target.value }
+                                    : item
+                                )
+                              )
+                            }
+                          >
+                            <option value="low">Low</option>
+                            <option value="medium">Medium</option>
+                            <option value="high">High</option>
                           </select>
                         </td>
-                        <td><button type="button" className="admin-primary-button" disabled={savingRule === rule.category}
-                          onClick={() => handleSaveRule(rule)}>{savingRule === rule.category ? 'Saving…' : 'Save'}</button></td>
+                        <td className="admin-rule-action-cell">
+                          <button
+                            type="button"
+                            className="admin-primary-button admin-rule-save-btn"
+                            disabled={savingRule === rule.category}
+                            onClick={() => handleSaveRule(rule)}
+                          >
+                            {savingRule === rule.category ? 'Saving…' : 'Save'}
+                          </button>
+                        </td>
                       </tr>
                     ))}
                   </tbody>
@@ -1342,45 +1509,30 @@ function AdminDashboard({ onLogout }) {
 
                   <button
                     type="button"
-                    className="admin-config-row admin-dropdown-row"
+                    aria-expanded={showKnowledgeSources}
+                    className={`admin-config-row admin-dropdown-row ${showKnowledgeSources ? 'is-open' : ''}`}
                     onClick={() =>
                       setShowKnowledgeSources(
                         !showKnowledgeSources
                       )
                     }
                   >
-                    <span>
-                      Source Documents
+                    <span className="admin-kb-trigger-label">
+                      <span>Source Documents</span>
+                      <small className="admin-kb-trigger-hint">
+                        {showKnowledgeSources ? 'Click to collapse' : 'Browse & edit files'}
+                      </small>
                     </span>
 
-                    <strong>
-                      {sourceDocumentCount}
-                      {' '}
-                      {showKnowledgeSources
-                        ? '▲'
-                        : '▼'}
-                    </strong>
+                    <span className="admin-kb-trigger-meta">
+                      <span className="admin-kb-count-pill">
+                        {sourceDocumentCount}
+                      </span>
+                      <span className="admin-kb-chevron" aria-hidden="true">
+                        {showKnowledgeSources ? '▴' : '▾'}
+                      </span>
+                    </span>
                   </button>
-                  {/*{showKnowledgeSources && (
-                    <div className="admin-knowledge-sources-list">
-                      {(
-                        //systemMetadata?.knowledge_base
-                          //?.source_documents || []
-                        knowledgeDocuments || []
-                      ).map((source) => (
-                        <button
-                          type="button"
-                          className="admin-knowledge-source-item"
-                          key={source}
-                          onClick={() =>
-                            loadKnowledgeDocument(source)
-                          }
-                        >
-                          {sourceLabel(source)}
-                        </button>
-                      ))}
-                    </div>
-                  )}*/}
                   {showKnowledgeSources && (
                     <div className="admin-knowledge-sources-list">
                       {Object.entries(
@@ -1391,43 +1543,44 @@ function AdminDashboard({ onLogout }) {
                             key={category}
                             className="admin-kb-category"
                           >
-                            <h4>
-                              {sourceLabel(category)}
-                            </h4>
-                            {files.map((file) => (
-                              <button
-                                type="button"
-                                key={file}
-                                /*className="admin-knowledge-source-item"*/
-                                className={
-                                  selectedSource === file
-                                    ? "admin-knowledge-source-item selected"
-                                    : "admin-knowledge-source-item"
-                                }
-                                onClick={() =>
-                                  loadKnowledgeDocument(
-                                    category,
-                                    file
-                                  )
-                                }
-                              >
-                                {sourceLabel(file)}
-                              </button>
-                            ))}
+                            <div className="admin-kb-category-header">
+                              <h4>
+                                {sourceLabel(category)}
+                              </h4>
+                              <span className="admin-kb-category-count">
+                                {files.length}
+                              </span>
+                            </div>
+                            <div className="admin-kb-category-items">
+                              {files.map((file) => (
+                                <button
+                                  type="button"
+                                  key={file}
+                                  className={
+                                    selectedSource === file
+                                      ? "admin-knowledge-source-item selected"
+                                      : "admin-knowledge-source-item"
+                                  }
+                                  onClick={() =>
+                                    loadKnowledgeDocument(
+                                      category,
+                                      file
+                                    )
+                                  }
+                                >
+                                  <span>{sourceLabel(file)}</span>
+                                  <span className="admin-kb-item-action">
+                                    {selectedSource === file ? 'Editing' : 'Edit →'}
+                                  </span>
+                                </button>
+                              ))}
+                            </div>
                           </div>
                         )
                       )}
                     </div>
                   )}
-                  <button
-                    type="button"
-                    className="admin-primary-button"
-                    onClick={() =>
-                      setShowAddDocumentModal(true)
-                    }
-                  >
-                    Add Document
-                  </button>
+
                   <div className="admin-config-row">
                     <span>
                       Knowledge Chunks
@@ -1439,20 +1592,48 @@ function AdminDashboard({ onLogout }) {
                     </strong>
                   </div>
                 </div>
+
+                <div className="admin-kb-actions-bar">
+                  <span className="admin-kb-flow-note">
+                    Upload a new reference file (.md or .txt) or expand Source Documents above to edit existing guides.
+                  </span>
+                  <button
+                    type="button"
+                    className="admin-primary-button"
+                    onClick={() => {
+                      setError('')
+                      setShowAddDocumentModal(true)
+                    }}
+                  >
+                    + Add Document
+                  </button>
+                </div>
                 {showAddDocumentModal && (
                   <div className="admin-modal-overlay">
 
                     <div className="admin-modal">
 
-                      <h3>
-                        Add Knowledge Base Document
-                      </h3>
+                      <div className="admin-modal-header">
+                        <h3>
+                          Add Knowledge Base Document
+                        </h3>
+                        <p className="admin-modal-subtitle">
+                          1. Choose a topic area · 2. Name the document · 3. Attach a .md or .txt file.
+                        </p>
+                      </div>
+
+                      {error && (
+                        <div className="admin-error" role="alert">
+                          {error}
+                        </div>
+                      )}
 
                       <label>
                         Knowledge Area
 
                         <select
                           value={newDocumentCategory}
+                          disabled={isUploading}
                           onChange={(event) =>
                             setNewDocumentCategory(
                               event.target.value
@@ -1494,6 +1675,7 @@ function AdminDashboard({ onLogout }) {
                           type="text"
                           placeholder="burnout_recovery.md"
                           value={newDocumentName}
+                          disabled={isUploading}
                           onChange={(event) =>
                             setNewDocumentName(
                               event.target.value
@@ -1518,11 +1700,14 @@ function AdminDashboard({ onLogout }) {
                         <input
                           type="file"
                           accept=".md,.txt"
-                          onChange={(event) =>
-                            setSelectedUploadFile(
-                              event.target.files[0]
+                          disabled={isUploading}
+                          onChange={(event) => {
+                            const file = event.target.files?.[0] || null
+                            setSelectedUploadFile(file)
+                            setNewDocumentName((currentName) =>
+                              currentName.trim() ? currentName : file?.name || ''
                             )
-                          }
+                          }}
                         />
                       </label>
 
@@ -1531,21 +1716,30 @@ function AdminDashboard({ onLogout }) {
                         <button
                           type="button"
                           className="admin-primary-button"
-                          onClick={
-                            uploadKnowledgeDocument
-                          }
+                          onClick={uploadKnowledgeDocument}
+                          disabled={isUploading}
                         >
-                          Add New Document
+                          {isUploading ? (
+                            <>
+                              <span className="admin-upload-spinner" aria-hidden="true" />
+                              Uploading document…
+                            </>
+                          ) : (
+                            'Add New Document'
+                          )}
                         </button>
 
                         <button
                           type="button"
                           className="admin-secondary-button"
-                          onClick={() =>
-                            setShowAddDocumentModal(
-                              false
-                            )
-                          }
+                          onClick={() => {
+                            setShowAddDocumentModal(false)
+                            setSelectedUploadFile(null)
+                            setNewDocumentName('')
+                            setNewDocumentCategory('')
+                            setError('')
+                          }}
+                          disabled={isUploading}
                         >
                           Cancel
                         </button>
@@ -1574,31 +1768,35 @@ function AdminDashboard({ onLogout }) {
                         className="admin-kb-textarea"
                       />
 
-                      <button
-                        type="button"
-                        className="admin-primary-button"
-                        onClick={saveKnowledgeDocument}
-                        disabled={savingKnowledge}
-                      >
-                        {savingKnowledge
-                          ? 'Saving...'
-                          : 'Save Knowledge Base'}
-                      </button>
-                    <button
-                      type="button"
-                      className="admin-secondary-button"
-                      onClick={cancelKnowledgeEdit}
-                      disabled={knowledgeSaving}
-                    >
-                      Cancel
-                    </button>
-                    <button
-                      type="button"
-                      className="admin-secondary-button"
-                      onClick={deleteKnowledgeDocument}
-                    >
-                      Delete Document
-                    </button>
+                      <div className="admin-kb-editor-actions">
+                        <div className="admin-kb-editor-primary-group">
+                          <button
+                            type="button"
+                            className="admin-primary-button"
+                            onClick={saveKnowledgeDocument}
+                            disabled={savingKnowledge}
+                          >
+                            {savingKnowledge
+                              ? 'Saving...'
+                              : 'Save Knowledge Base'}
+                          </button>
+                          <button
+                            type="button"
+                            className="admin-secondary-button"
+                            onClick={cancelKnowledgeEdit}
+                            disabled={knowledgeSaving}
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                        <button
+                          type="button"
+                          className="admin-secondary-button admin-kb-delete-btn"
+                          onClick={deleteKnowledgeDocument}
+                        >
+                          Delete Document
+                        </button>
+                      </div>
                     </div>
                   )}
                 {/* </div> */}
@@ -1691,52 +1889,14 @@ function AdminDashboard({ onLogout }) {
                   </div>
 
                   <div className="admin-config-row">
-                    <span>
-                      AI Model
-                    </span>
-
-                    <strong>
-                      {aiSettings?.model || systemMetadata?.system?.ai_model ||
-                        'Configured'}
-                    </strong>
-                  </div>
-
-                  <div className="admin-config-row">
-                    <span>AI Responses</span>
-                    <strong>{aiSettings?.is_enabled ? 'Enabled' : 'Disabled'}</strong>
-                  </div>
-
-                  <div className="admin-config-row">
                     <span>AI API Key</span>
                     <strong>{aiSettings?.api_key_configured ? `Configured (${aiSettings.api_key_source})` : 'Not configured'}</strong>
                   </div>
-
-                  <div className="admin-config-row">
-                    <span>
-                      Tokens Used
-                    </span>
-
-                    <strong>
-                      {(systemMetadata?.system?.ai_usage?.total_tokens ?? 0).toLocaleString()}
-                      {' '}({(systemMetadata?.system?.ai_usage?.input_tokens ?? 0).toLocaleString()} input /{' '}
-                      {(systemMetadata?.system?.ai_usage?.output_tokens ?? 0).toLocaleString()} output)
-                    </strong>
-                  </div>
-
-                  <div className="admin-config-row">
-                    <span>
-                      Estimated API Cost (USD)
-                    </span>
-
-                    <strong>
-                      {formatUsdCost(systemMetadata?.system?.ai_usage?.cost_usd ?? 0)}
-                      {systemMetadata?.system?.ai_usage?.cost_uses_fallback_rates
-                        ? ` (estimated using ${systemMetadata.system.ai_usage.fallback_model} rates)`
-                        : ''}
-                    </strong>
-                  </div>
                 </div>
 
+              </div>
+
+              <div className="admin-system-section">
                 <form className="admin-ai-settings-form" onSubmit={handleSaveAiSettings}>
                   <h3>Configure AI Provider</h3>
                   <label className="admin-select-label">
@@ -1754,16 +1914,18 @@ function AdminDashboard({ onLogout }) {
                           placeholder={aiSettings.api_key_configured ? 'Saved key is hidden; enter a new key to replace it' : 'Enter an AI API key'}
                         />
                   </label>
-                  {!aiSettings.api_key_editable && <p>Saving an API key requires AI_SETTINGS_ENCRYPTION_KEY to be configured in the backend secret store.</p>}
+                  {!aiSettings.api_key_editable && <p className="admin-ai-helper-note">Saving an API key requires AI_SETTINGS_ENCRYPTION_KEY to be configured in the backend secret store.</p>}
                   {aiSettings.api_key_source === 'admin' && (
                     <label className="admin-ai-toggle">
                           <input type="checkbox" checked={clearAiApiKey} onChange={(event) => { setClearAiApiKey(event.target.checked); if (event.target.checked) setAiApiKey('') }} />
                           Remove saved key and use the backend environment key
                     </label>
                   )}
-                  <button className="admin-primary-button" type="submit" disabled={savingAiSettings || !aiModel.trim() || Boolean(aiApiKey && clearAiApiKey)}>
-                        {savingAiSettings ? 'Saving...' : 'Save AI Settings'}
-                  </button>
+                  <div className="admin-ai-form-actions">
+                    <button className="admin-primary-button" type="submit" disabled={savingAiSettings || !aiModel.trim() || Boolean(aiApiKey && clearAiApiKey)}>
+                          {savingAiSettings ? 'Saving...' : 'Save AI Settings'}
+                    </button>
+                  </div>
                 </form>
               </div>
             </section>

@@ -1682,3 +1682,1645 @@
 .admin-delete-button:hover {
   background-color: #a93226;
 }
+
+/* =========================================================
+   APPLE-INSPIRED ADMIN CONTROL CENTER OVERRIDES
+   ========================================================= */
+
+.admin-page {
+  background: var(--color-bg-app);
+  color: var(--color-ink-primary);
+  font-family: var(--font-sans);
+}
+
+.admin-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  min-height: 74px;
+  padding: 14px 36px;
+  background: var(--color-bg-glass);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.admin-brand-name {
+  color: var(--color-ink-primary);
+  font-family: var(--font-sans);
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.admin-brand-subtitle {
+  color: var(--color-ink-muted);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.admin-signout-button {
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-bg-elevated);
+  color: var(--color-ink-primary);
+  font-family: var(--font-sans);
+  font-weight: 600;
+  padding: 8px 16px;
+}
+
+.admin-signout-button:hover {
+  background: var(--color-bg-subtle);
+  border-color: var(--color-border-strong);
+}
+
+.admin-tabs {
+  background: var(--color-bg-subtle);
+  padding: 5px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-border-subtle);
+  gap: 4px;
+}
+
+.admin-tab-button {
+  border-radius: var(--radius-pill);
+  border: none;
+  background: transparent;
+  color: var(--color-ink-secondary);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 8px 16px;
+  transition: background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.admin-tab-button.active,
+.admin-tab-button[aria-selected="true"] {
+  background: var(--color-bg-elevated);
+  color: var(--color-ink-primary);
+  box-shadow: var(--shadow-xs);
+}
+
+/* AI Spend & Usage Spotlight Card */
+.admin-usage-spotlight {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 24px;
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-xl);
+  padding: 26px 28px;
+  margin-bottom: 22px;
+  box-shadow: var(--shadow-sm);
+}
+
+.admin-usage-primary {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding-right: 24px;
+  border-right: 1px solid var(--color-border-subtle);
+}
+
+.admin-usage-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.admin-eyebrow-pill {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-accent-primary);
+  background: var(--color-accent-tint);
+  padding: 5px 11px;
+  border-radius: var(--radius-pill);
+}
+
+.admin-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--color-bg-subtle);
+  color: var(--color-ink-secondary);
+}
+
+.admin-status-pill.is-live {
+  background: var(--color-status-success-bg);
+  color: var(--color-status-success-text);
+}
+
+.admin-status-pill.is-paused {
+  background: var(--color-status-warning-bg);
+  color: var(--color-status-warning-text);
+}
+
+.admin-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.admin-cost-hero {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.admin-cost-caption {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-ink-muted);
+  margin-bottom: 4px;
+}
+
+.admin-cost-value {
+  font-size: clamp(2rem, 3.2vw, 2.75rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  color: var(--color-ink-primary);
+}
+
+.admin-cost-footnote {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: var(--color-ink-muted);
+}
+
+.admin-ghost-pill-button {
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-bg-app);
+  color: var(--color-ink-primary);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 9px 15px;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition: background-color 0.18s ease, transform 0.12s ease;
+}
+
+.admin-ghost-pill-button:hover {
+  background: var(--color-bg-subtle);
+  transform: translateY(-1px);
+}
+
+.admin-usage-secondary {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+}
+
+.admin-token-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.admin-token-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-ink-secondary);
+}
+
+.admin-token-total {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-ink-muted);
+}
+
+.admin-token-bar {
+  display: flex;
+  gap: 3px;
+  height: 10px;
+  width: 100%;
+  background: var(--color-bg-subtle);
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+  padding: 2px;
+}
+
+.admin-token-bar-input {
+  background: var(--color-accent-primary);
+  border-radius: var(--radius-pill);
+  transition: width 0.3s ease;
+}
+
+.admin-token-bar-output {
+  background: var(--color-accent-secondary);
+  border-radius: var(--radius-pill);
+  transition: width 0.3s ease;
+}
+
+.admin-token-legend {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.admin-token-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  background: var(--color-bg-app);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  font-size: 12px;
+  color: var(--color-ink-muted);
+}
+
+.admin-token-stat strong {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-ink-primary);
+}
+
+.admin-legend-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+  margin-bottom: 2px;
+}
+
+.admin-legend-dot.is-input {
+  background: var(--color-accent-primary);
+}
+
+.admin-legend-dot.is-output {
+  background: var(--color-accent-secondary);
+}
+
+/* Bento Metric Cards */
+.admin-metric-grid {
+  gap: 16px;
+}
+
+.admin-metric-card {
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 20px 22px;
+  box-shadow: var(--shadow-xs);
+  align-items: flex-start;
+  text-align: left;
+  transition: transform 0.16s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.admin-metric-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
+  border-color: var(--color-border-strong);
+}
+
+.admin-metric-card.has-alert {
+  border-color: rgba(153, 27, 27, 0.28);
+  background: linear-gradient(180deg, #fffafa 0%, #ffffff 100%);
+}
+
+.admin-metric-top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.admin-metric-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-ink-secondary);
+}
+
+.admin-metric-number {
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--color-ink-primary);
+  line-height: 1.1;
+}
+
+.admin-metric-card.has-alert .admin-metric-number {
+  color: var(--color-status-danger-text);
+}
+
+.admin-metric-hint {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--color-ink-muted);
+}
+
+.admin-section h2,
+.admin-section-heading h2 {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--color-ink-primary);
+}
+
+.admin-action-grid {
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+}
+
+.admin-action-card,
+.admin-content-section {
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xs);
+}
+
+.admin-action-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
+  border-color: var(--color-border-strong);
+}
+
+.admin-action-title {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  color: var(--color-ink-primary);
+}
+
+.admin-action-description {
+  color: var(--color-ink-secondary);
+}
+
+@media (max-width: 900px) {
+  .admin-usage-spotlight {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-usage-primary {
+    padding-right: 0;
+    padding-bottom: 20px;
+    border-right: none;
+    border-bottom: 1px solid var(--color-border-subtle);
+  }
+}
+
+
+/* =========================================================
+   APPLE-INSPIRED ADMIN POLISH PASS v2 (TAB PILLS & SURFACES)
+   ========================================================= */
+
+.admin-main > section,
+.admin-shell,
+.admin-panel {
+  border-top-color: var(--color-border-subtle) !important;
+}
+
+.admin-page .admin-tabs {
+  display: inline-flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 6px !important;
+  padding: 6px !important;
+  margin-bottom: 24px !important;
+  background: var(--color-bg-subtle) !important;
+  border: 1px solid var(--color-border-subtle) !important;
+  border-radius: var(--radius-pill) !important;
+  box-shadow: none !important;
+}
+
+.admin-page .admin-tab,
+.admin-page .admin-tab-button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 16px !important;
+  border: none !important;
+  border-bottom: none !important;
+  border-radius: var(--radius-pill) !important;
+  background: transparent !important;
+  color: var(--color-ink-secondary) !important;
+  font-family: var(--font-sans) !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  line-height: 1.2 !important;
+  text-decoration: none !important;
+  box-shadow: none !important;
+  cursor: pointer;
+  transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.admin-page .admin-tab::before,
+.admin-page .admin-tab::after,
+.admin-page .admin-tab-button::before,
+.admin-page .admin-tab-button::after {
+  display: none !important;
+  content: none !important;
+}
+
+.admin-page .admin-tab:hover,
+.admin-page .admin-tab-button:hover {
+  color: var(--color-ink-primary) !important;
+  background: rgba(255, 255, 255, 0.55) !important;
+}
+
+.admin-page .admin-tab.active,
+.admin-page .admin-tab[aria-selected="true"],
+.admin-page .admin-tab-button.active,
+.admin-page .admin-tab-button[aria-selected="true"] {
+  background: var(--color-bg-elevated) !important;
+  color: var(--color-ink-primary) !important;
+  box-shadow: var(--shadow-xs) !important;
+}
+
+.admin-page .admin-page-title,
+.admin-page .admin-header-title,
+.admin-page .admin-section h2,
+.admin-page .admin-action-title {
+  font-family: var(--font-sans) !important;
+  letter-spacing: -0.02em;
+}
+
+.admin-token-label-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-ink-secondary);
+}
+
+.admin-token-label-row .admin-legend-dot {
+  margin-bottom: 0;
+  flex-shrink: 0;
+}
+
+
+/* =========================================================
+   APPLE-INSPIRED ADMIN POLISH PASS v3 (CRISP SURFACES & ALIGNMENT)
+   ========================================================= */
+
+.admin-page h1,
+.admin-page h2,
+.admin-page h3,
+.admin-page .admin-action-title {
+  font-family: var(--font-sans) !important;
+  letter-spacing: -0.025em;
+}
+
+.admin-page .admin-main,
+.admin-page .admin-dashboard-shell,
+.admin-page .admin-content-shell,
+.admin-page .admin-panel {
+  background: #ffffff !important;
+  border-color: var(--color-border-subtle) !important;
+  border-top: 1px solid var(--color-border-subtle) !important;
+}
+
+.admin-page .admin-usage-spotlight,
+.admin-page .admin-metric-card,
+.admin-page .admin-action-card,
+.admin-page .admin-content-section {
+  background: #ffffff !important;
+  border-color: var(--color-border-subtle) !important;
+}
+
+.admin-page .admin-token-stat {
+  background: #fafafa !important;
+  border-color: var(--color-border-subtle) !important;
+}
+
+.admin-page .admin-metric-top {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  width: 100% !important;
+  margin-bottom: 10px !important;
+}
+
+.admin-page .admin-metric-card .admin-card-chevron {
+  position: static !important;
+  top: auto !important;
+  right: auto !important;
+  bottom: auto !important;
+  transform: none !important;
+  margin: 0 !important;
+  font-size: 16px !important;
+  line-height: 1 !important;
+  color: var(--color-ink-muted) !important;
+  transition: transform 0.16s ease, color 0.16s ease;
+}
+
+.admin-page .admin-metric-card:hover .admin-card-chevron {
+  transform: translateX(2px) !important;
+  color: var(--color-ink-primary) !important;
+}
+
+
+/* =========================================================
+   APPLE-INSPIRED ADMIN POLISH PASS v4 (TYPOGRAPHY & RHYTHM)
+   ========================================================= */
+
+.admin-page,
+.admin-page button,
+.admin-page input,
+.admin-page select,
+.admin-page textarea {
+  font-family: var(--font-sans) !important;
+}
+
+.admin-page .tabular-nums,
+.admin-page .admin-cost-value,
+.admin-page .admin-metric-number,
+.admin-page .admin-token-total,
+.admin-page .admin-token-stat strong {
+  font-variant-numeric: lining-nums tabular-nums !important;
+  font-feature-settings: "tnum" 1, "lnum" 1 !important;
+}
+
+.admin-page .admin-usage-spotlight {
+  padding: 24px 26px !important;
+  gap: 24px !important;
+  margin-bottom: 18px !important;
+}
+
+.admin-page .admin-usage-header-row {
+  margin-bottom: 14px !important;
+}
+
+.admin-page .admin-eyebrow-pill {
+  padding: 4px 10px !important;
+  font-size: 10.5px !important;
+  letter-spacing: 0.05em !important;
+}
+
+.admin-page .admin-status-pill {
+  padding: 4px 10px !important;
+  font-size: 11.5px !important;
+}
+
+.admin-page .admin-cost-value {
+  font-size: clamp(1.85rem, 2.6vw, 2.35rem) !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.025em !important;
+}
+
+.admin-page .admin-token-stat {
+  padding: 10px 14px !important;
+  gap: 6px !important;
+}
+
+.admin-page .admin-section {
+  margin-top: 26px !important;
+}
+
+.admin-page .admin-section h2 {
+  font-size: 17px !important;
+  font-weight: 700 !important;
+  margin-bottom: 14px !important;
+}
+
+
+/* =========================================================
+   APPLE-INSPIRED ADMIN POLISH PASS v5 (MENU OFFSET & BACK SPACING)
+   ========================================================= */
+
+.admin-page .admin-tabs {
+  margin-left: 14px !important;
+  margin-bottom: 22px !important;
+}
+
+.admin-page .admin-back-row {
+  margin-top: 4px !important;
+  margin-bottom: 24px !important;
+  padding-bottom: 2px;
+}
+
+.admin-page .admin-back-button {
+  border-radius: var(--radius-pill) !important;
+  padding: 8px 16px !important;
+}
+
+
+/* =========================================================
+   APPLE-INSPIRED SAFETY RULES SETTINGS POLISH
+   ========================================================= */
+
+.admin-page .admin-rules-wrapper {
+  background: #ffffff !important;
+  border: 1px solid var(--color-border-subtle) !important;
+  border-radius: var(--radius-lg) !important;
+  box-shadow: var(--shadow-xs) !important;
+  overflow-x: auto;
+}
+
+.admin-page .admin-rules-table {
+  width: 100%;
+  border-collapse: collapse !important;
+  background: #ffffff !important;
+}
+
+.admin-page .admin-rules-table thead th {
+  background: #f9f8f6 !important;
+  color: var(--color-ink-muted) !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase !important;
+  padding: 13px 18px !important;
+  border-bottom: 1px solid var(--color-border-subtle) !important;
+  border-top: none !important;
+  text-align: left;
+}
+
+.admin-page .admin-rules-table thead th:nth-child(2),
+.admin-page .admin-rules-table thead th:nth-child(4) {
+  text-align: center;
+}
+
+.admin-page .admin-rule-row {
+  background: #ffffff !important;
+  border-bottom: 1px solid var(--color-border-subtle) !important;
+  transition: background-color 0.15s ease, opacity 0.15s ease;
+}
+
+.admin-page .admin-rule-row:last-child {
+  border-bottom: none !important;
+}
+
+.admin-page .admin-rule-row:hover {
+  background: #faf9f7 !important;
+}
+
+.admin-page .admin-rule-row.is-disabled .admin-rule-category-cell,
+.admin-page .admin-rule-row.is-disabled .admin-rule-severity-cell {
+  opacity: 0.62;
+}
+
+.admin-page .admin-rule-row td {
+  padding: 14px 18px !important;
+  vertical-align: middle !important;
+  border: none !important;
+}
+
+.admin-page .admin-rule-title-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.admin-page .admin-rule-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-ink-primary);
+}
+
+.admin-page .admin-rule-key {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+  font-size: 11px;
+  color: var(--color-ink-muted);
+  background: var(--color-bg-subtle);
+  padding: 2px 7px;
+  border-radius: var(--radius-xs);
+}
+
+.admin-page .admin-rule-toggle-cell {
+  text-align: center;
+}
+
+.admin-page .admin-apple-switch {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  width: 42px;
+  height: 24px;
+  border-radius: var(--radius-pill);
+  background: #d2d2d7;
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+  vertical-align: middle;
+}
+
+.admin-page .admin-apple-switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.admin-page .admin-apple-switch:checked {
+  background: var(--color-accent-primary);
+}
+
+.admin-page .admin-apple-switch:checked::after {
+  transform: translateX(18px);
+}
+
+.admin-page .admin-rule-select {
+  appearance: none;
+  -webkit-appearance: none;
+  background: #ffffff;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  color: var(--color-ink-primary);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 7px 28px 7px 12px;
+  cursor: pointer;
+  background-image: linear-gradient(45deg, transparent 50%, var(--color-ink-secondary) 50%),
+    linear-gradient(135deg, var(--color-ink-secondary) 50%, transparent 50%);
+  background-position: calc(100% - 14px) calc(50% - 2px), calc(100% - 9px) calc(50% - 2px);
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.admin-page .admin-rule-select:hover {
+  border-color: var(--color-ink-secondary);
+}
+
+.admin-page .admin-rule-action-cell {
+  text-align: center;
+}
+
+.admin-page .admin-rule-save-btn {
+  border-radius: var(--radius-pill) !important;
+  padding: 7px 16px !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  box-shadow: none !important;
+}
+
+
+/* =========================================================
+   APPLE-INSPIRED UNIFIED ADMIN THEME (ALL TABS & SYSTEM)
+   ========================================================= */
+
+.admin-page .admin-content-section {
+  background: #ffffff !important;
+  border: 1px solid var(--color-border-subtle) !important;
+  border-radius: var(--radius-xl) !important;
+  padding: 26px 28px !important;
+  box-shadow: var(--shadow-sm) !important;
+}
+
+.admin-page .admin-section-heading h2 {
+  font-size: 20px !important;
+  font-weight: 700 !important;
+  color: var(--color-ink-primary) !important;
+}
+
+.admin-page .admin-section-heading p {
+  color: var(--color-ink-secondary) !important;
+  font-size: 13.5px !important;
+}
+
+.admin-page .admin-assignment-card {
+  background: #ffffff !important;
+  border: 1px solid var(--color-border-subtle) !important;
+  border-radius: var(--radius-lg) !important;
+  box-shadow: var(--shadow-xs) !important;
+  padding: 20px 22px !important;
+}
+
+.admin-page .admin-assignment-card h3 {
+  font-family: var(--font-sans) !important;
+  font-size: 17px !important;
+  font-weight: 700 !important;
+  color: var(--color-ink-primary) !important;
+}
+
+.admin-page .admin-current-assignment {
+  background: #f9f8f6 !important;
+  border: 1px solid var(--color-border-subtle) !important;
+  border-radius: var(--radius-md) !important;
+}
+
+.admin-page .admin-filter-pills button,
+.admin-page .admin-role-filter {
+  border-radius: var(--radius-pill) !important;
+  font-family: var(--font-sans) !important;
+  font-weight: 600 !important;
+}
+
+.admin-page .admin-table-wrapper {
+  background: #ffffff !important;
+  border: 1px solid var(--color-border-subtle) !important;
+  border-radius: var(--radius-lg) !important;
+  overflow-x: auto;
+}
+
+.admin-page .admin-table thead th {
+  background: #f9f8f6 !important;
+  color: var(--color-ink-muted) !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase !important;
+  border-bottom: 1px solid var(--color-border-subtle) !important;
+}
+
+.admin-page .admin-table tbody tr {
+  background: #ffffff !important;
+  border-bottom: 1px solid var(--color-border-subtle) !important;
+}
+
+.admin-page .admin-table tbody tr:last-child {
+  border-bottom: none !important;
+}
+
+.admin-page .admin-table tbody tr:hover {
+  background: #faf9f7 !important;
+}
+
+.admin-page .admin-system-section {
+  background: #ffffff !important;
+  border: 1px solid var(--color-border-subtle) !important;
+  border-radius: var(--radius-lg) !important;
+  padding: 20px 22px !important;
+  margin-top: 18px !important;
+  box-shadow: var(--shadow-xs) !important;
+}
+
+.admin-page .admin-system-section h3 {
+  font-family: var(--font-sans) !important;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  color: var(--color-ink-primary) !important;
+  margin-bottom: 12px !important;
+}
+
+.admin-page .admin-config-row {
+  border-bottom: 1px solid var(--color-border-subtle) !important;
+  padding: 12px 4px !important;
+  font-size: 13.5px !important;
+}
+
+.admin-page .admin-config-row:last-child {
+  border-bottom: none !important;
+}
+
+.admin-page .admin-primary-button,
+.admin-page .admin-secondary-button {
+  border-radius: var(--radius-pill) !important;
+  font-weight: 600 !important;
+}
+
+
+/* =========================================================
+   SYSTEM STATUS SECTION SEPARATION & BUTTON ALIGNMENT
+   ========================================================= */
+
+.admin-page .admin-kb-actions-bar {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+.admin-page .admin-ai-settings-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.admin-page .admin-ai-settings-form h3 {
+  margin-bottom: 2px !important;
+}
+
+.admin-page .admin-ai-settings-form .admin-select-label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-ink-primary);
+}
+
+.admin-page .admin-ai-settings-form input[type="text"],
+.admin-page .admin-ai-settings-form input[type="password"],
+.admin-page .admin-ai-settings-form input:not([type]) {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: #ffffff;
+  color: var(--color-ink-primary);
+  font-size: 13.5px;
+}
+
+.admin-page .admin-ai-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-ink-secondary);
+  cursor: pointer;
+}
+
+.admin-page .admin-ai-helper-note {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--color-ink-muted);
+}
+
+.admin-page .admin-ai-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 8px;
+  padding-top: 14px;
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+
+/* =========================================================
+   SYSTEM STATUS HIERARCHY & MODAL DIALOG POLISH
+   ========================================================= */
+
+.admin-page .admin-config-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.admin-page .admin-config-row strong {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--color-ink-primary);
+  text-align: right;
+}
+
+.admin-page .admin-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(18, 19, 22, 0.34) !important;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 1000;
+}
+
+.admin-page .admin-modal {
+  width: 100%;
+  max-width: 480px;
+  background: #ffffff !important;
+  border: 1px solid var(--color-border-subtle) !important;
+  border-radius: var(--radius-xl) !important;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.18) !important;
+  padding: 24px 26px !important;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.admin-page .admin-modal h3 {
+  margin: 0 !important;
+  font-family: var(--font-sans) !important;
+  font-size: 18px !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.015em;
+  color: var(--color-ink-primary) !important;
+}
+
+.admin-page .admin-modal label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-ink-primary);
+}
+
+.admin-page .admin-modal select,
+.admin-page .admin-modal input[type="text"] {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: #ffffff;
+  color: var(--color-ink-primary);
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+}
+
+.admin-page .admin-modal select:focus,
+.admin-page .admin-modal input[type="text"]:focus {
+  outline: none;
+  border-color: var(--color-accent-primary);
+  box-shadow: 0 0 0 3px rgba(115, 49, 67, 0.12);
+}
+
+.admin-page .admin-modal input[type="file"] {
+  font-size: 13px;
+  color: var(--color-ink-secondary);
+  padding: 8px 0;
+}
+
+.admin-page .admin-modal input[type="file"]::file-selector-button {
+  margin-right: 12px;
+  padding: 7px 14px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  background: #f9f8f6;
+  color: var(--color-ink-primary);
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.admin-page .admin-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+
+/* =========================================================
+   APPLE-INSPIRED KNOWLEDGE BASE SOURCE DOCUMENTS DROPDOWN
+   ========================================================= */
+
+.admin-page .admin-knowledge-sources-list {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)) !important;
+  gap: 12px !important;
+  margin: 12px 0 14px !important;
+  padding: 14px !important;
+  background: #f9f8f6 !important;
+  border: 1px solid var(--color-border-subtle) !important;
+  border-radius: var(--radius-md) !important;
+}
+
+.admin-page .admin-kb-category {
+  background: #ffffff !important;
+  border: 1px solid var(--color-border-subtle) !important;
+  border-radius: var(--radius-md) !important;
+  padding: 12px 14px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+  box-shadow: none !important;
+}
+
+.admin-page .admin-kb-category h4 {
+  margin: 0 !important;
+  font-family: var(--font-sans) !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase !important;
+  color: var(--color-ink-muted) !important;
+}
+
+.admin-page .admin-knowledge-source-item {
+  width: fit-content !important;
+  max-width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  padding: 7px 14px !important;
+  border-radius: var(--radius-pill) !important;
+  background: #f4f2ef !important;
+  color: var(--color-ink-primary) !important;
+  border: 1px solid var(--color-border-subtle) !important;
+  font-family: var(--font-sans) !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  line-height: 1.25 !important;
+  box-shadow: none !important;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.admin-page .admin-knowledge-source-item:hover {
+  background: #eae6e0 !important;
+  border-color: var(--color-border-strong) !important;
+}
+
+.admin-page .admin-knowledge-source-item.selected {
+  background: var(--color-accent-primary) !important;
+  border-color: var(--color-accent-primary) !important;
+  color: #ffffff !important;
+}
+
+
+/* =========================================================
+   KNOWLEDGE BASE SOURCE DROPDOWN USABILITY & AFFORDANCE
+   ========================================================= */
+
+.admin-page .admin-dropdown-row {
+  width: 100%;
+  background: transparent;
+  border-top: none;
+  border-left: none;
+  border-right: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  text-align: left;
+  transition: background-color 0.15s ease;
+}
+
+.admin-page .admin-dropdown-row:hover,
+.admin-page .admin-dropdown-row.is-open {
+  background: #f9f8f6;
+}
+
+.admin-page .admin-kb-trigger-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.admin-page .admin-kb-trigger-hint {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-ink-muted);
+}
+
+.admin-page .admin-kb-trigger-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.admin-page .admin-kb-count-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: var(--radius-pill);
+  background: #f1efec;
+  color: var(--color-ink-primary);
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-page .admin-kb-chevron {
+  font-size: 13px;
+  color: var(--color-ink-secondary);
+}
+
+.admin-page .admin-knowledge-sources-list {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)) !important;
+  gap: 12px !important;
+  margin: 10px 0 12px !important;
+  padding: 14px !important;
+  background: #f9f8f6 !important;
+  border: 1px solid var(--color-border-subtle) !important;
+  border-radius: var(--radius-md) !important;
+}
+
+.admin-page .admin-kb-category {
+  background: #ffffff !important;
+  border: 1px solid var(--color-border-subtle) !important;
+  border-radius: var(--radius-md) !important;
+  padding: 12px 14px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px !important;
+  box-shadow: none !important;
+}
+
+.admin-page .admin-kb-category-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.admin-page .admin-kb-category h4 {
+  margin: 0 !important;
+  font-family: var(--font-sans) !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase !important;
+  color: var(--color-ink-muted) !important;
+}
+
+.admin-page .admin-kb-category-count {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--color-ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-page .admin-kb-category-items {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.admin-page .admin-knowledge-source-item {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  padding: 8px 12px !important;
+  border-radius: var(--radius-sm) !important;
+  background: #f7f6f3 !important;
+  color: var(--color-ink-primary) !important;
+  border: 1px solid transparent !important;
+  font-family: var(--font-sans) !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  line-height: 1.3 !important;
+  text-align: left !important;
+  box-shadow: none !important;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.admin-page .admin-knowledge-source-item:hover {
+  background: #efede8 !important;
+  border-color: var(--color-border-strong) !important;
+}
+
+.admin-page .admin-knowledge-source-item.selected {
+  background: var(--color-accent-primary) !important;
+  border-color: var(--color-accent-primary) !important;
+  color: #ffffff !important;
+}
+
+.admin-page .admin-kb-item-action {
+  font-size: 11.5px;
+  font-weight: 600;
+  opacity: 0.75;
+  flex-shrink: 0;
+}
+
+
+/* =========================================================
+   KNOWLEDGE BASE EDITOR CARD & DROPDOWN SPACING FIX
+   ========================================================= */
+
+.admin-page .admin-dropdown-row {
+  padding-right: 12px !important;
+  box-sizing: border-box;
+}
+
+.admin-page .admin-kb-trigger-meta {
+  flex-shrink: 0;
+  padding-right: 2px;
+}
+
+.admin-page .admin-knowledge-sources-list {
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)) !important;
+}
+
+.admin-page .admin-knowledge-source-item {
+  padding: 8px 12px !important;
+  gap: 8px !important;
+  font-size: 12px !important;
+}
+
+.admin-page .admin-kb-editor {
+  margin-top: 18px;
+  padding: 20px 22px;
+  background: #ffffff;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xs);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.admin-page .admin-kb-editor h4 {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--color-ink-primary);
+}
+
+.admin-page .admin-kb-textarea {
+  width: 100%;
+  min-height: 280px;
+  box-sizing: border-box;
+  padding: 14px 16px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: #faf9f7;
+  color: var(--color-ink-primary);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12.5px;
+  line-height: 1.55;
+  resize: vertical;
+}
+
+.admin-page .admin-kb-textarea:focus {
+  outline: none;
+  background: #ffffff;
+  border-color: var(--color-accent-primary);
+  box-shadow: 0 0 0 3px rgba(115, 49, 67, 0.12);
+}
+
+.admin-page .admin-kb-editor > .admin-primary-button,
+.admin-page .admin-kb-editor > .admin-secondary-button {
+  align-self: flex-start;
+}
+
+.admin-page .admin-kb-editor-actions,
+.admin-page .admin-kb-editor {
+  flex-wrap: wrap;
+}
+
+/* Group consecutive buttons inside .admin-kb-editor cleanly */
+.admin-page .admin-kb-editor .admin-primary-button {
+  margin-right: 10px;
+}
+
+.admin-page .admin-kb-editor .admin-secondary-button + .admin-secondary-button {
+  margin-left: 10px;
+}
+
+
+/* =========================================================
+   KNOWLEDGE BASE WORKFLOW CLARITY & EDITOR ACTION ROW
+   ========================================================= */
+
+.admin-page .admin-kb-actions-bar {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 16px !important;
+  flex-wrap: wrap;
+}
+
+.admin-page .admin-kb-flow-note {
+  font-size: 12.5px;
+  color: var(--color-ink-muted);
+}
+
+.admin-page .admin-modal-header {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.admin-page .admin-modal-subtitle {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--color-ink-muted);
+}
+
+.admin-page .admin-kb-editor-actions {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  flex-wrap: wrap;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+.admin-page .admin-kb-editor-primary-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.admin-page .admin-kb-editor .admin-primary-button,
+.admin-page .admin-kb-editor .admin-secondary-button {
+  margin: 0 !important;
+}
+
+.admin-page .admin-kb-delete-btn {
+  color: var(--color-accent-primary) !important;
+}
+
+.admin-page-intro-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.admin-refresh-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 6px 5px 12px;
+  border-radius: 999px;
+  background: #f9f8f6;
+  border: 1px solid #e6dfd9;
+}
+
+.admin-last-refreshed {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: #6f6568;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-refresh-button {
+  height: 28px;
+  padding: 0 12px;
+  border: 1px solid #dfd5d0;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #733143;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.admin-refresh-button:hover:not(:disabled) {
+  background: #733143;
+  border-color: #733143;
+  color: #ffffff;
+}
+
+.admin-refresh-button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.admin-search-input {
+  height: 34px;
+  min-width: 220px;
+  padding: 0 12px;
+  border: 1px solid #d5cbc6;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #1f1a1c;
+  font-size: 0.82rem;
+}
+
+.admin-search-input:focus {
+  outline: none;
+  border-color: #733143;
+}
+
+
+/* Smooth Apple-inspired page & view transitions */
+@keyframes anchorPageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.chat-page,
+.therapist-page,
+.therapist-conversation-view,
+.admin-panel,
+.admin-dashboard-content {
+  animation: anchorPageEnter 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chat-page,
+  .therapist-page,
+  .therapist-conversation-view,
+  .admin-panel,
+  .admin-dashboard-content {
+    animation: none;
+  }
+}
+
+
+/* Helpful admin alert & feedback micro-animations */
+@keyframes anchorBannerReveal {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.admin-error {
+  animation: anchorBannerReveal 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.admin-metric-card.has-alert {
+  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-error {
+    animation: none;
+  }
+}
+
+
+/* Calming admin panel & empty-state settle */
+@keyframes anchorQuietFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(9px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.admin-empty-state,
+.admin-information-card,
+.admin-assignment-card {
+  animation: anchorQuietFadeUp 340ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.admin-metric-card,
+.admin-action-card {
+  transition:
+    transform 240ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 240ms ease,
+    border-color 220ms ease,
+    background-color 220ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-empty-state,
+  .admin-information-card,
+  .admin-assignment-card,
+  .admin-metric-card,
+  .admin-action-card {
+    animation: none;
+    transition: none;
+  }
+}
+
+
+/* Knowledge-base upload progress indicator */
+.admin-modal-actions .admin-primary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.admin-upload-spinner {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  flex: 0 0 14px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: adminUploadSpin 700ms linear infinite;
+}
+
+@keyframes adminUploadSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-upload-spinner {
+    animation: none;
+  }
+}

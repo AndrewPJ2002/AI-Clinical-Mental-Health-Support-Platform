@@ -1,0 +1,60 @@
+/* AnchoredSupport Apple-Inspired Design Tokens */
+:root {
+  --font-display: 'Cormorant Garamond', Georgia, serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, "Liberation Sans", "Noto Sans", sans-serif;
+
+  /* Apple-inspired calm neutral canvas + warm AnchoredSupport tint */
+  --color-bg-app: #f5f4f2;
+  --color-bg-elevated: #ffffff;
+  --color-bg-subtle: #efede9;
+  --color-bg-glass: rgba(255, 255, 255, 0.82);
+
+  /* High-contrast text hierarchy */
+  --color-ink-primary: #1d1d1f;
+  --color-ink-secondary: #515156;
+  --color-ink-muted: #6e6e73;
+  --color-ink-inverse: #ffffff;
+
+  /* Brand & semantic accents (restrained, purposeful) */
+  --color-accent-primary: #733143;
+  --color-accent-primary-hover: #5b2433;
+  --color-accent-tint: rgba(115, 49, 67, 0.08);
+  --color-accent-secondary: #5c6b2e;
+  --color-accent-rose: #b8687c;
+
+  /* Crisp hairline borders & subtle elevation */
+  --color-border-subtle: rgba(29, 29, 31, 0.09);
+  --color-border-strong: rgba(29, 29, 31, 0.16);
+
+  /* Status tokens */
+  --color-status-success-bg: #e8f3e4;
+  --color-status-success-text: #27521d;
+  --color-status-warning-bg: #fcf2dc;
+  --color-status-warning-text: #7a4b00;
+  --color-status-danger-bg: #fdeaea;
+  --color-status-danger-text: #991b1b;
+
+  /* Radii & soft Apple-like shadows */
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --radius-xl: 22px;
+  --radius-pill: 999px;
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 12px 30px rgba(0, 0, 0, 0.08);
+}
+
+.tabular-nums,
+.admin-metric-value,
+.admin-cost-value,
+.admin-table td {
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent-primary);
+  outline-offset: 2px;
+}

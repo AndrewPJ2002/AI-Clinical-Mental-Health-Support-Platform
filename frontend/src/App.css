@@ -1,31 +1,35 @@
 @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Montserrat:wght@400;500;600;700&display=swap');
 
 :root {
-  --burgundy: #733143;
-  --burgundy-dark: #5f2837;
-  --cream: #faf2ef;
-  --ivory: #fffdfb;
-  --rose: #c9788c;
-  --sage: #7d8848;
-  --text: #554744;
-  --muted: #81716d;
-  --border: #e7d8d4;
+  --burgundy: var(--color-accent-primary);
+  --burgundy-dark: var(--color-accent-primary-hover);
+  --cream: var(--color-bg-app);
+  --ivory: var(--color-bg-elevated);
+  --rose: var(--color-accent-rose);
+  --sage: var(--color-accent-secondary);
+  --text: var(--color-ink-primary);
+  --muted: var(--color-ink-muted);
+  --border: var(--color-border-subtle);
 
-  --serif: 'Cormorant Garamond', Georgia, serif;
-  --sans: 'Montserrat', Arial, sans-serif;
+  --serif: var(--font-display);
+  --sans: var(--font-sans);
 }
 
-* {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
 .app-page {
   min-height: 100vh;
-  background: var(--cream);
-  color: var(--text);
+  background:
+    radial-gradient(circle at 50% 0%, rgba(115, 49, 67, 0.045), transparent 55%),
+    var(--color-bg-app);
+  color: var(--color-ink-primary);
   display: flex;
   flex-direction: column;
-  font-family: var(--sans);
+  font-family: var(--font-sans);
 }
 
 /* BRAND AREA */
@@ -689,5 +693,266 @@
     min-width: 0;
     padding: 10px 16px;
     font-size: 12px;
+  }
+}
+
+
+/* =========================================================
+   APPLE-INSPIRED SHELL & CARD POLISH (EXPERIMENT)
+   ========================================================= */
+
+.brand-header {
+  background: linear-gradient(180deg, #6b2b3d 0%, #582130 100%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  padding: 32px 24px 26px;
+}
+
+.brand-name {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.brand-banner {
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+.brand-tagline {
+  font-size: 24px;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.login-section {
+  padding: 36px 20px 64px;
+}
+
+.login-card {
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-md);
+  padding: 36px 34px;
+}
+
+.login-card h1 {
+  color: var(--color-ink-primary);
+  font-family: var(--font-sans);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+.eyebrow {
+  color: var(--color-accent-primary);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+.login-subtitle {
+  color: var(--color-ink-secondary);
+  line-height: 1.5;
+}
+
+.login-form input {
+  background: #fbfbfa;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  color: var(--color-ink-primary);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+}
+
+.login-form input:focus {
+  outline: none;
+  background: #ffffff;
+  border-color: var(--color-accent-primary);
+  box-shadow: 0 0 0 3.5px var(--color-accent-tint);
+}
+
+.sign-in-button {
+  background: var(--color-accent-primary);
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  box-shadow: 0 2px 6px rgba(115, 49, 67, 0.22);
+  transition: background-color 0.18s ease, transform 0.12s ease, box-shadow 0.18s ease;
+}
+
+.sign-in-button:hover:not(:disabled) {
+  background: var(--color-accent-primary-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 14px rgba(115, 49, 67, 0.26);
+}
+
+.consent-item,
+.quick-reminder-item {
+  background: var(--color-bg-app);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  padding: 16px 18px;
+}
+
+.consent-item h3,
+.quick-reminder-item h3 {
+  color: var(--color-ink-primary);
+  font-family: var(--font-sans);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.chat-header {
+  background: rgba(115, 49, 67, 0.94);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.chat-secondary-button {
+  border-radius: var(--radius-pill);
+  font-weight: 600;
+  transition: background-color 0.18s ease, transform 0.12s ease;
+}
+
+
+/* Smooth Apple-inspired page & view transitions */
+@keyframes anchorPageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.chat-page,
+.therapist-page,
+.therapist-conversation-view,
+.admin-panel,
+.admin-dashboard-content {
+  animation: anchorPageEnter 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chat-page,
+  .therapist-page,
+  .therapist-conversation-view,
+  .admin-panel,
+  .admin-dashboard-content {
+    animation: none;
+  }
+}
+
+
+/* Polished pre-chat reminder screen */
+@keyframes anchorReminderSettle {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.login-card.consent-card.reminder-card {
+  max-width: 540px;
+  padding: 36px 40px;
+  background: #fffdfb;
+  border-color: var(--color-border-subtle);
+  box-shadow: 0 20px 48px rgba(84, 55, 55, 0.08);
+  animation: anchorReminderSettle 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.reminder-card .quick-reminder-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 24px;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  overflow: visible;
+  text-align: left;
+}
+
+.reminder-card .quick-reminder-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 15px 18px;
+  background: var(--color-bg-app);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: 14px;
+  animation: anchorReminderSettle 340ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.reminder-card .quick-reminder-item:nth-child(2) {
+  animation-delay: 60ms;
+}
+
+.reminder-card .quick-reminder-item:nth-child(3) {
+  animation-delay: 120ms;
+}
+
+.reminder-card .quick-reminder-item + .quick-reminder-item {
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+.reminder-card .quick-reminder-item--urgent {
+  background: #fdf5f6;
+  border-color: rgba(115, 49, 67, 0.24);
+}
+
+.reminder-step {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  margin-top: 1px;
+  border-radius: 999px;
+  background: rgba(115, 49, 67, 0.09);
+  color: var(--color-accent-primary);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.reminder-copy h3 {
+  margin: 0 0 4px;
+  color: var(--color-ink-primary);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.reminder-copy p {
+  margin: 0;
+  color: var(--color-ink-secondary);
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+
+.reminder-card .sign-in-button.reminder-start-button {
+  width: 100%;
+  margin-top: 22px;
+  min-height: 46px;
+  border-radius: 12px;
+  animation: anchorReminderSettle 360ms cubic-bezier(0.16, 1, 0.3, 1) 150ms both;
+}
+
+@media (max-width: 650px) {
+  .login-card.consent-card.reminder-card {
+    padding: 28px 22px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-card.consent-card.reminder-card,
+  .reminder-card .quick-reminder-item,
+  .reminder-card .sign-in-button.reminder-start-button {
+    animation: none;
   }
 }

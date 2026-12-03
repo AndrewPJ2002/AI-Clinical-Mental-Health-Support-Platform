@@ -24,7 +24,7 @@ app.add_middleware(
         "http://localhost:5174",
         "https://mental-health-app-iota-weld.vercel.app",
     ],
-    allow_origin_regex=r"https://mental-health-[a-z0-9]+-anchored-support-services\.vercel\.app",
+    allow_origin_regex=r"https://mental-health-[a-z0-9-]+-anchored-support-services\.vercel\.app",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

@@ -1,9 +1,81 @@
 
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import ReactMarkdown from 'react-markdown'
 import './TherapistDashboard.css'
 
 import API_URL from '../config'
+
+
+function TherapistSessionNotes({ conversationId }) {
+  function readSavedNote() {
+    try {
+      const raw = localStorage.getItem(`therapist_session_note_${conversationId}`)
+      if (!raw) return { note: '', savedAt: '' }
+      const parsed = JSON.parse(raw)
+      return {
+        note: parsed.note || '',
+        savedAt: parsed.savedAt || '',
+      }
+    } catch {
+      return { note: '', savedAt: '' }
+    }
+  }
+
+  const [sessionNoteDraft, setSessionNoteDraft] = useState(
+    () => readSavedNote().note,
+  )
+  const [sessionNoteSavedAt, setSessionNoteSavedAt] = useState(
+    () => readSavedNote().savedAt,
+  )
+
+  function handleSaveSessionNote() {
+    const savedLabel = new Date().toLocaleTimeString('en-US', {
+      hour: 'numeric',
+      minute: '2-digit',
+    })
+    try {
+      localStorage.setItem(
+        `therapist_session_note_${conversationId}`,
+        JSON.stringify({ note: sessionNoteDraft, savedAt: savedLabel }),
+      )
+      setSessionNoteSavedAt(savedLabel)
+    } catch {
+      setSessionNoteSavedAt('Saved locally')
+    }
+  }
+
+  return (
+    <div className="therapist-session-notes-card">
+      <div className="therapist-session-notes-header">
+        <div>
+          <span className="therapist-eyebrow">BROWSER DRAFT NOTE</span>
+          <h3>Private Session Notes</h3>
+        </div>
+        {sessionNoteSavedAt && (
+          <span className="therapist-note-saved">
+            Saved at {sessionNoteSavedAt}
+          </span>
+        )}
+      </div>
+      <textarea
+        className="therapist-session-notes-textarea"
+        rows={3}
+        placeholder="Jot quick clinical observations or follow-up reminders for this session (saved locally in this browser)..."
+        value={sessionNoteDraft}
+        onChange={(event) => setSessionNoteDraft(event.target.value)}
+      />
+      <div className="therapist-session-notes-actions">
+        <button
+          type="button"
+          className="therapist-history-button"
+          onClick={handleSaveSessionNote}
+        >
+          Save Note
+        </button>
+      </div>
+    </div>
+  )
+}
 
 function TherapistDashboard({ onLogout }) {
   const [patients, setPatients] = useState([])
@@ -28,15 +100,18 @@ function TherapistDashboard({ onLogout }) {
     useState(null)
   const [showAlertHistory, setShowAlertHistory] =
     useState(false)
+  const [patientSearch, setPatientSearch] = useState('')
+  const [onlyAlertPatients, setOnlyAlertPatients] =
+    useState(false)
+  const [conversationSearch, setConversationSearch] =
+    useState('')
+  const [onlyFlaggedConversations, setOnlyFlaggedConversations] =
+    useState(false)
+  const [highlightedMessageId, setHighlightedMessageId] = useState(null)
   const [error, setError] = useState('')
 
   const modalCloseButtonRef = useRef(null)
   const modalTriggerRef = useRef(null)
-
-  useEffect(() => {
-    loadAssignedPatients()
-    loadNotifications()
-  }, [])
 
   useEffect(() => {
     const outstanding = notifications.filter(
@@ -46,10 +121,7 @@ function TherapistDashboard({ onLogout }) {
         notification.red_flag_event_id != null,
     )
 
-    if (outstanding.length === 0) {
-      setAlertConversationDetails({})
-      return
-    }
+    if (outstanding.length === 0) return
 
     let cancelled = false
 
@@ -119,6 +191,8 @@ function TherapistDashboard({ onLogout }) {
     }
   }, [notifications])
 
+
+
   useEffect(() => {
     if (!showAlertHistory) return
 
@@ -168,7 +242,7 @@ function TherapistDashboard({ onLogout }) {
     }
   }, [showAlertHistory])
 
-  async function loadAssignedPatients() {
+  const loadAssignedPatients = useCallback(async () => {
     const token = sessionStorage.getItem('access_token')
 
     if (!token) {
@@ -205,9 +279,9 @@ function TherapistDashboard({ onLogout }) {
     } finally {
       setLoadingPatients(false)
     }
-  }
+  }, [onLogout])
 
-  async function loadNotifications() {
+  const loadNotifications = useCallback(async () => {
     const token = sessionStorage.getItem('access_token')
 
     if (!token) {
@@ -245,7 +319,22 @@ function TherapistDashboard({ onLogout }) {
     } finally {
       setLoadingNotifications(false)
     }
-  }
+  }, [onLogout])
+
+  useEffect(() => {
+    let cancelled = false
+
+    Promise.resolve().then(() => {
+      if (cancelled) return
+
+      loadAssignedPatients()
+      loadNotifications()
+    })
+
+    return () => {
+      cancelled = true
+    }
+  }, [loadAssignedPatients, loadNotifications])
 
   async function handleSelectPatient(patient) {
     const token = sessionStorage.getItem('access_token')
@@ -537,9 +626,41 @@ function TherapistDashboard({ onLogout }) {
     })
   }
 
+  function formatMessageTime(message) {
+    const rawValue =
+      message?.created_at || message?.timestamp || message?.sent_at
+    if (!rawValue) return ''
+
+    const date = new Date(rawValue)
+    if (Number.isNaN(date.getTime())) return ''
+
+    return date.toLocaleTimeString('en-US', {
+      hour: 'numeric',
+      minute: '2-digit',
+    })
+  }
+
   function openAlertHistory() {
     setError('')
     setShowAlertHistory(true)
+  }
+
+  function jumpToFlaggedTurn(flag) {
+    const msgs = selectedConversation?.messages || []
+    const target =
+      (flag?.message_id != null && msgs.find((m) => String(m.id) === String(flag.message_id))) ||
+      msgs.find((m) => m.sender !== 'ai' && flag?.excerpt && String(m.content || '').toLowerCase().includes(String(flag.excerpt).toLowerCase().slice(0, 28))) ||
+      [...msgs].reverse().find((m) => m.sender !== 'ai') ||
+      msgs[0]
+    if (!target) return
+    setHighlightedMessageId(target.id)
+    window.setTimeout(() => {
+      const el = document.getElementById(`therapist-msg-${target.id}`)
+      el?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    }, 80)
+    window.setTimeout(() => {
+      setHighlightedMessageId((curr) => (String(curr) === String(target.id) ? null : curr))
+    }, 2400)
   }
 
   function closeAlertHistory(restoreFocus = true) {
@@ -565,6 +686,13 @@ function TherapistDashboard({ onLogout }) {
     setSelectedConversation(null)
     setError('')
   }
+
+  const hasOutstandingAlertDetails = notifications.some(
+    (notification) =>
+      !notification.is_read &&
+      notification.patient_id != null &&
+      notification.red_flag_event_id != null,
+  )
 
   const unreadNotifications = notifications.filter(
     (notification) =>
@@ -766,15 +894,36 @@ function TherapistDashboard({ onLogout }) {
           {!selectedPatient && (
             <>
               <div className="therapist-dashboard-heading">
-                <p className="therapist-eyebrow">
-                  THERAPIST DASHBOARD
-                </p>
+                <div>
+                  <p className="therapist-eyebrow">
+                    CLINICAL WORKSPACE
+                  </p>
 
-                <h1>Patient Overview</h1>
+                  <h1>Patient Overview</h1>
 
-                <p className="therapist-subtitle">
-                  Review assigned patients and safety alerts.
-                </p>
+                  <p className="therapist-subtitle">
+                    Review assigned patients, active safety flags, and session transcripts.
+                  </p>
+                </div>
+
+                <div className="therapist-kpi-strip" aria-label="Caseload summary">
+                  <div className="therapist-kpi-card">
+                    <span className="therapist-kpi-label">Assigned Patients</span>
+                    <strong className="therapist-kpi-value">
+                      {loadingPatients ? '—' : patients.length}
+                    </strong>
+                    <span className="therapist-kpi-meta">Active caseload</span>
+                  </div>
+                  <div className="therapist-kpi-card">
+                    <span className="therapist-kpi-label">Unreviewed Alerts</span>
+                    <strong className="therapist-kpi-value">
+                      {loadingNotifications ? '—' : unreadNotifications.length}
+                    </strong>
+                    <span className="therapist-kpi-meta">
+                      {unreadNotifications.length === 0 ? 'All clear' : 'Needs attention'}
+                    </span>
+                  </div>
+                </div>
               </div>
 
               {!loadingNotifications &&
@@ -802,7 +951,9 @@ function TherapistDashboard({ onLogout }) {
                             String(notification.conversation_id)
 
                           const conversationDetails =
-                            alertConversationDetails[conversationKey]
+                            hasOutstandingAlertDetails
+                              ? alertConversationDetails[conversationKey]
+                              : undefined
 
                           const conversationTitle =
                             conversationDetails?.title ||
@@ -856,9 +1007,52 @@ function TherapistDashboard({ onLogout }) {
                 )}
 
               <div className="therapist-patients-area">
-                <h2 className="therapist-section-title">
-                  Assigned Patients
-                </h2>
+                <div className="therapist-patients-header">
+                  <h2 className="therapist-section-title">
+                    Assigned Patients
+                  </h2>
+
+                  {!loadingPatients && patients.length > 0 && (
+                    <div className="therapist-filter-controls">
+                      <input
+                        type="search"
+                        className="therapist-search-input"
+                        placeholder="Search by name or email..."
+                        aria-label="Search assigned patients"
+                        value={patientSearch}
+                        onChange={(e) =>
+                          setPatientSearch(e.target.value)
+                        }
+                      />
+                      <button
+                        type="button"
+                        className={
+                          onlyAlertPatients
+                            ? 'therapist-filter-pill is-active'
+                            : 'therapist-filter-pill'
+                        }
+                        onClick={() =>
+                          setOnlyAlertPatients((prev) => !prev)
+                        }
+                      >
+                        Alerts Only
+                      </button>
+                      {(patientSearch.trim() ||
+                        onlyAlertPatients) && (
+                        <button
+                          type="button"
+                          className="therapist-clear-button"
+                          onClick={() => {
+                            setPatientSearch('')
+                            setOnlyAlertPatients(false)
+                          }}
+                        >
+                          Clear
+                        </button>
+                      )}
+                    </div>
+                  )}
+                </div>
 
                 {loadingPatients && (
                   <p className="therapist-status">
@@ -874,62 +1068,136 @@ function TherapistDashboard({ onLogout }) {
                   )}
 
                 {!loadingPatients &&
-                  patients.length > 0 && (
-                    <div className="therapist-list">
-                      {patients.map((patient) => {
+                  patients.length > 0 &&
+                  (() => {
+                    const normalizedSearch = patientSearch
+                      .trim()
+                      .toLowerCase()
+
+                    const filteredPatients = patients.filter(
+                      (patient) => {
                         const patientId = String(patient.id)
-
                         const hasOutstandingAlert =
-                          patientsWithOutstandingAlerts.has(patientId)
-
-                        const alertCount =
-                          outstandingCountsByPatient[patientId] || 0
-
-                        const hasHighRiskAlert =
-                          unreadNotifications.some(
-                            (notification) =>
-                              String(notification.patient_id) ===
-                                patientId &&
-                              notification.severity?.toLowerCase() ===
-                                'high',
+                          patientsWithOutstandingAlerts.has(
+                            patientId,
                           )
 
-                        const alertLabel = hasHighRiskAlert
-                          ? 'HIGH RISK SAFETY ALERT'
-                          : 'SAFETY ALERT'
+                        if (
+                          onlyAlertPatients &&
+                          !hasOutstandingAlert
+                        ) {
+                          return false
+                        }
+
+                        if (!normalizedSearch) return true
+
+                        const fullName = `${patient.first_name || ''} ${patient.last_name || ''}`
+                          .trim()
+                          .toLowerCase()
+                        const email = (
+                          patient.email || ''
+                        ).toLowerCase()
 
                         return (
-                          <button
-                            key={patient.id}
-                            type="button"
-                            className={
-                              hasOutstandingAlert
-                                ? 'therapist-list-item therapist-patient-alert'
-                                : 'therapist-list-item'
-                            }
-                            onClick={() =>
-                              handleSelectPatient(patient)
-                            }
-                          >
-                            <strong>
-                              {patient.first_name}{' '}
-                              {patient.last_name}
-                            </strong>
-
-                            <span>{patient.email}</span>
-
-                            {hasOutstandingAlert && (
-                              <span className="therapist-patient-alert-label">
-                                {alertCount > 1
-                                  ? `${alertCount} SAFETY ALERTS · REVIEW NEEDED`
-                                  : `${alertLabel} · REVIEW NEEDED`}
-                              </span>
-                            )}
-                          </button>
+                          fullName.includes(normalizedSearch) ||
+                          email.includes(normalizedSearch)
                         )
-                      })}
-                    </div>
-                  )}
+                      },
+                    )
+
+                    const isFilteringPatients = Boolean(
+                      normalizedSearch || onlyAlertPatients,
+                    )
+
+                    if (filteredPatients.length === 0) {
+                      return (
+                        <div className="therapist-filter-summary-row">
+                          <p className="therapist-status">
+                            No assigned patients match your current
+                            filter.
+                          </p>
+                          <button
+                            type="button"
+                            className="therapist-clear-button"
+                            onClick={() => {
+                              setPatientSearch('')
+                              setOnlyAlertPatients(false)
+                            }}
+                          >
+                            Reset filters
+                          </button>
+                        </div>
+                      )
+                    }
+
+                    return (
+                      <>
+                        {isFilteringPatients && (
+                          <p className="therapist-filter-count">
+                            Showing {filteredPatients.length} of{' '}
+                            {patients.length} assigned patients
+                          </p>
+                        )}
+                        <div className="therapist-list therapist-patients-grid">
+                        {filteredPatients.map((patient) => {
+                          const patientId = String(patient.id)
+
+                          const hasOutstandingAlert =
+                            patientsWithOutstandingAlerts.has(
+                              patientId,
+                            )
+
+                          const alertCount =
+                            outstandingCountsByPatient[patientId] ||
+                            0
+
+                          const hasHighRiskAlert =
+                            unreadNotifications.some(
+                              (notification) =>
+                                String(notification.patient_id) ===
+                                  patientId &&
+                                notification.severity?.toLowerCase() ===
+                                  'high',
+                            )
+
+                          const alertLabel = hasHighRiskAlert
+                            ? 'HIGH RISK SAFETY ALERT'
+                            : 'SAFETY ALERT'
+
+                          return (
+                            <button
+                              key={patient.id}
+                              type="button"
+                              className={
+                                hasOutstandingAlert
+                                  ? 'therapist-list-item therapist-patient-alert'
+                                  : 'therapist-list-item'
+                              }
+                              onClick={() =>
+                                handleSelectPatient(patient)
+                              }
+                            >
+                              <strong>
+                                {patient.first_name}{' '}
+                                {patient.last_name}
+                              </strong>
+
+                              <span>{patient.email}</span>
+
+                              {hasOutstandingAlert && (
+                                <span className="therapist-patient-alert-label">
+                                  {alertCount > 1
+                                    ? `${alertCount} SAFETY ALERTS · REVIEW NEEDED`
+                                    : `${alertLabel} · REVIEW NEEDED`}
+                                </span>
+                              )}
+                            </button>
+                          )
+                        })}
+                        </div>
+                      </>
+                    )
+                  })()}
               </div>
             </>
           )}
@@ -975,51 +1243,149 @@ function TherapistDashboard({ onLogout }) {
                 )}
 
               {!loadingConversations &&
-                conversations.length > 0 && (
-                  <div className="therapist-list">
-                    {conversations.map((conversation) => {
-                      const overallStatus =
-                        getConversationCardStatus(conversation)
+                conversations.length > 0 &&
+                (() => {
+                  const normalizedConvQuery = conversationSearch
+                    .trim()
+                    .toLowerCase()
 
-                      const outstandingCount =
-                        getConversationOutstandingCount(conversation)
+                  const filteredConversations = conversations.filter(
+                    (conversation) => {
+                      if (
+                        onlyFlaggedConversations &&
+                        !conversation.flagged
+                      ) {
+                        return false
+                      }
+
+                      if (!normalizedConvQuery) return true
+
+                      const title = (
+                        conversation.title || ''
+                      ).toLowerCase()
+                      const preview = (
+                        conversation.preview || ''
+                      ).toLowerCase()
+                      const dateStr = formatDate(
+                        conversation.started_at,
+                      ).toLowerCase()
 
                       return (
+                        title.includes(normalizedConvQuery) ||
+                        preview.includes(normalizedConvQuery) ||
+                        dateStr.includes(normalizedConvQuery)
+                      )
+                    },
+                  )
+
+                  return (
+                    <>
+                      <div className="therapist-conv-toolbar">
+                        <input
+                          type="search"
+                          className="therapist-search-input"
+                          placeholder="Search sessions by topic, date, or text..."
+                          aria-label="Search patient conversations"
+                          value={conversationSearch}
+                          onChange={(e) =>
+                            setConversationSearch(e.target.value)
+                          }
+                        />
                         <button
-                          key={conversation.id}
                           type="button"
                           className={
-                            conversation.flagged
-                              ? 'therapist-list-item conversation-card flagged-conversation-card'
-                              : 'therapist-list-item conversation-card'
+                            onlyFlaggedConversations
+                              ? 'therapist-filter-pill is-active'
+                              : 'therapist-filter-pill'
                           }
                           onClick={() =>
-                            handleSelectConversation(conversation.id)
+                            setOnlyFlaggedConversations(
+                              (prev) => !prev,
+                            )
                           }
                         >
-                          <strong>{conversation.title}</strong>
-
-                          {conversation.flagged && (
-                            <span className="conversation-flag-label">
-                              {conversation.flag_severity?.toUpperCase()}{' '}
-                              RISK SAFETY ALERT · {overallStatus}
-                              {outstandingCount > 1 &&
-                                ` (${outstandingCount})`}
-                            </span>
-                          )}
-
-                          <span className="conversation-date">
-                            {formatDate(conversation.started_at)}
-                          </span>
-
-                          <span className="conversation-preview">
-                            {conversation.preview}
-                          </span>
+                          Flagged Only
                         </button>
-                      )
-                    })}
-                  </div>
-                )}
+                        {(conversationSearch.trim() ||
+                          onlyFlaggedConversations) && (
+                          <button
+                            type="button"
+                            className="therapist-clear-button"
+                            onClick={() => {
+                              setConversationSearch('')
+                              setOnlyFlaggedConversations(false)
+                            }}
+                          >
+                            Clear
+                          </button>
+                        )}
+                      </div>
+
+                      {filteredConversations.length === 0 ? (
+                        <p className="therapist-status">
+                          No conversations match your current filter.
+                        </p>
+                      ) : (
+                        <div className="therapist-list">
+                          {filteredConversations.map(
+                            (conversation) => {
+                              const overallStatus =
+                                getConversationCardStatus(
+                                  conversation,
+                                )
+
+                              const outstandingCount =
+                                getConversationOutstandingCount(
+                                  conversation,
+                                )
+
+                              return (
+                                <button
+                                  key={conversation.id}
+                                  type="button"
+                                  className={
+                                    conversation.flagged
+                                      ? 'therapist-list-item conversation-card flagged-conversation-card'
+                                      : 'therapist-list-item conversation-card'
+                                  }
+                                  onClick={() =>
+                                    handleSelectConversation(
+                                      conversation.id,
+                                    )
+                                  }
+                                >
+                                  <strong>
+                                    {conversation.title}
+                                  </strong>
+
+                                  {conversation.flagged && (
+                                    <span className="conversation-flag-label">
+                                      {conversation.flag_severity?.toUpperCase()}{' '}
+                                      RISK SAFETY ALERT ·{' '}
+                                      {overallStatus}
+                                      {outstandingCount > 1 &&
+                                        ` (${outstandingCount})`}
+                                    </span>
+                                  )}
+
+                                  <span className="conversation-date">
+                                    {formatDate(
+                                      conversation.started_at,
+                                    )}
+                                  </span>
+
+                                  <span className="conversation-preview">
+                                    {conversation.preview}
+                                  </span>
+                                </button>
+                              )
+                            },
+                          )}
+                        </div>
+                      )}
+                    </>
+                  )
+                })()}
             </>
           )}
 
@@ -1127,20 +1493,30 @@ function TherapistDashboard({ onLogout }) {
 
                   <div className="therapist-transcript">
                     {(selectedConversation.messages || []).map(
-                      (message) => (
+                      (message, idx) => {
+                        const turnKey = message?.id ?? `turn-${idx}`
+                        return (
                         <div
-                          key={message.id}
-                          className={
-                            message.sender === 'ai'
+                          key={turnKey}
+                          id={`therapist-msg-${turnKey}`}
+                          className={`${
+                            message?.sender === 'ai'
                               ? 'therapist-message ai'
                               : 'therapist-message patient'
-                          }
+                          }${highlightedMessageId != null && String(highlightedMessageId) === String(turnKey) ? ' is-highlighted' : ''}`}
                         >
-                          <p className="therapist-message-label">
-                            {message.sender === 'ai'
-                              ? 'Anchored AI'
-                              : selectedPatient.first_name}
-                          </p>
+                          <div className="therapist-message-header">
+                            <p className="therapist-message-label">
+                              {message.sender === 'ai'
+                                ? 'Anchored AI'
+                                : selectedPatient.first_name}
+                            </p>
+                            {formatMessageTime(message) && (
+                              <span className="therapist-message-time">
+                                {formatMessageTime(message)}
+                              </span>
+                            )}
+                          </div>
 
                           <div className="therapist-message-content">
                             {message.sender === 'ai' ? (
@@ -1152,10 +1528,16 @@ function TherapistDashboard({ onLogout }) {
                             )}
                           </div>
                         </div>
-                      ),
+                        )
+                      },
                     )}
                   </div>
                 </div>
+
+                <TherapistSessionNotes
+                  key={String(selectedConversation.id)}
+                  conversationId={selectedConversation.id}
+                />
               </div>
             </div>
           )}
@@ -1257,9 +1639,24 @@ function TherapistDashboard({ onLogout }) {
                   </span>
                 </div>
 
-                <p className="therapist-history-guidance">
-                  Review each safety alert individually.
-                </p>
+                <div className="therapist-history-guidance-row">
+                  <p className="therapist-history-guidance">
+                    Review each safety alert individually.
+                  </p>
+                  {(selectedConversation?.messages || []).length > 0 && (
+                    <button
+                      type="button"
+                      className="therapist-jump-turn-button"
+                      onClick={() => {
+                        const first = selectedConversationAlertHistory[0]
+                        closeAlertHistory(false)
+                        jumpToFlaggedTurn(first)
+                      }}
+                    >
+                      Jump to Flagged Turn
+                    </button>
+                  )}
+                </div>
 
                 <div className="therapist-history-event-list">
                   {selectedConversationAlertHistory.map((flag) => {
