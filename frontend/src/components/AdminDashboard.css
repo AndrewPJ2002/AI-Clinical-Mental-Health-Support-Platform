@@ -3292,3 +3292,35 @@
     transition: none;
   }
 }
+
+
+/* Knowledge-base upload progress indicator */
+.admin-modal-actions .admin-primary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.admin-upload-spinner {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  flex: 0 0 14px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: adminUploadSpin 700ms linear infinite;
+}
+
+@keyframes adminUploadSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-upload-spinner {
+    animation: none;
+  }
+}

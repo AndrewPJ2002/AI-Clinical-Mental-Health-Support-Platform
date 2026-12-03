@@ -71,6 +71,7 @@ function AdminDashboard({ onLogout }) {
   const [knowledgeSaving, setKnowledgeSaving] = useState(false)
   const [selectedCategory,setSelectedCategory] = useState('')
   const [selectedUploadFile, setSelectedUploadFile] = useState(null)
+  const [isUploading, setIsUploading] = useState(false)
   const [showAddDocumentModal, setShowAddDocumentModal] = useState(false)
   const [newDocumentCategory, setNewDocumentCategory] = useState('')
   const [knowledgeDocuments, setKnowledgeDocuments] = useState({})
@@ -323,6 +324,10 @@ function AdminDashboard({ onLogout }) {
   }*/
 
   async function uploadKnowledgeDocument() {
+    if (isUploading) return
+
+    const filename = newDocumentName.trim()
+
     if (!selectedUploadFile) {
       setError('Please select a Markdown (.md) or text (.txt) file.')
       return
@@ -333,15 +338,23 @@ function AdminDashboard({ onLogout }) {
       return
     }
 
-    if (!/\.(md|txt)$/i.test(selectedUploadFile.name)) {
+    if (!/\.(?:md|txt)$/i.test(selectedUploadFile.name)) {
       setError('Only Markdown (.md) and text (.txt) files are supported.')
       return
     }
 
-    const formData = new FormData()
+    if (!filename) {
+      setError('Please enter a name for the document.')
+      return
+    }
 
-    formData.append('file', selectedUploadFile)
-    formData.append('category', newDocumentCategory)
+    if (!/^[A-Za-z0-9][A-Za-z0-9._-]{0,119}\.(?:md|txt)$/i.test(filename)) {
+      setError('Use a valid filename ending in .md or .txt. Avoid spaces and special characters.')
+      return
+    }
+
+    setError('')
+    setIsUploading(true)
 
     try {
       const token = sessionStorage.getItem('access_token')
@@ -349,6 +362,19 @@ function AdminDashboard({ onLogout }) {
         onLogout()
         throw new Error('Your session has ended.')
       }
+
+      const uploadFile = new File(
+        [selectedUploadFile],
+        filename,
+        {
+          type: selectedUploadFile.type,
+          lastModified: selectedUploadFile.lastModified,
+        }
+      )
+
+      const formData = new FormData()
+      formData.append('file', uploadFile, filename)
+      formData.append('category', newDocumentCategory)
 
       const response = await fetch(
         `${API_URL}/knowledge-base/upload`,
@@ -381,10 +407,15 @@ function AdminDashboard({ onLogout }) {
         throw new Error(message)
       }
 
+      setSelectedUploadFile(null)
+      setNewDocumentName('')
+      setNewDocumentCategory('')
       setShowAddDocumentModal(false)
       await loadAdminData()
     } catch (err) {
-      setError(err.message)
+      setError(err.message || 'The knowledge-base document could not be uploaded.')
+    } finally {
+      setIsUploading(false)
     }
   }
 
@@ -776,7 +807,7 @@ function AdminDashboard({ onLogout }) {
             </button>
           </nav>
 
-          {error && (
+          {error && !showAddDocumentModal && (
             <div
               className="admin-error"
               role="alert"
@@ -1564,14 +1595,15 @@ function AdminDashboard({ onLogout }) {
 
                 <div className="admin-kb-actions-bar">
                   <span className="admin-kb-flow-note">
-                    Upload a new reference file (.md, .txt, .pdf) or expand Source Documents above to edit existing guides.
+                    Upload a new reference file (.md or .txt) or expand Source Documents above to edit existing guides.
                   </span>
                   <button
                     type="button"
                     className="admin-primary-button"
-                    onClick={() =>
+                    onClick={() => {
+                      setError('')
                       setShowAddDocumentModal(true)
-                    }
+                    }}
                   >
                     + Add Document
                   </button>
@@ -1586,15 +1618,22 @@ function AdminDashboard({ onLogout }) {
                           Add Knowledge Base Document
                         </h3>
                         <p className="admin-modal-subtitle">
-                          1. Choose a topic area · 2. Name the document · 3. Attach a .md, .txt, or .pdf file.
+                          1. Choose a topic area · 2. Name the document · 3. Attach a .md or .txt file.
                         </p>
                       </div>
+
+                      {error && (
+                        <div className="admin-error" role="alert">
+                          {error}
+                        </div>
+                      )}
 
                       <label>
                         Knowledge Area
 
                         <select
                           value={newDocumentCategory}
+                          disabled={isUploading}
                           onChange={(event) =>
                             setNewDocumentCategory(
                               event.target.value
@@ -1636,6 +1675,7 @@ function AdminDashboard({ onLogout }) {
                           type="text"
                           placeholder="burnout_recovery.md"
                           value={newDocumentName}
+                          disabled={isUploading}
                           onChange={(event) =>
                             setNewDocumentName(
                               event.target.value
@@ -1660,11 +1700,14 @@ function AdminDashboard({ onLogout }) {
                         <input
                           type="file"
                           accept=".md,.txt"
-                          onChange={(event) =>
-                            setSelectedUploadFile(
-                              event.target.files[0]
+                          disabled={isUploading}
+                          onChange={(event) => {
+                            const file = event.target.files?.[0] || null
+                            setSelectedUploadFile(file)
+                            setNewDocumentName((currentName) =>
+                              currentName.trim() ? currentName : file?.name || ''
                             )
-                          }
+                          }}
                         />
                       </label>
 
@@ -1673,21 +1716,30 @@ function AdminDashboard({ onLogout }) {
                         <button
                           type="button"
                           className="admin-primary-button"
-                          onClick={
-                            uploadKnowledgeDocument
-                          }
+                          onClick={uploadKnowledgeDocument}
+                          disabled={isUploading}
                         >
-                          Add New Document
+                          {isUploading ? (
+                            <>
+                              <span className="admin-upload-spinner" aria-hidden="true" />
+                              Uploading document…
+                            </>
+                          ) : (
+                            'Add New Document'
+                          )}
                         </button>
 
                         <button
                           type="button"
                           className="admin-secondary-button"
-                          onClick={() =>
-                            setShowAddDocumentModal(
-                              false
-                            )
-                          }
+                          onClick={() => {
+                            setShowAddDocumentModal(false)
+                            setSelectedUploadFile(null)
+                            setNewDocumentName('')
+                            setNewDocumentCategory('')
+                            setError('')
+                          }}
+                          disabled={isUploading}
                         >
                           Cancel
                         </button>
