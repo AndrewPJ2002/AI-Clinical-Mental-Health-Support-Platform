@@ -47,7 +47,7 @@ def _validate_category(category: str) -> str:
 def _validate_filename(filename: str) -> str:
     if (
         not isinstance(filename, str)
-        or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,119}\.md", filename)
+        or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,119}\.(?:md|txt)", filename, re.IGNORECASE)
         or filename in EXCLUDED_FILES
     ):
         raise HTTPException(

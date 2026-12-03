@@ -324,6 +324,17 @@ function AdminDashboard({ onLogout }) {
 
   async function uploadKnowledgeDocument() {
     if (!selectedUploadFile) {
+      setError('Please select a Markdown (.md) or text (.txt) file.')
+      return
+    }
+
+    if (!newDocumentCategory) {
+      setError('Please select a knowledge area.')
+      return
+    }
+
+    if (!/\.(md|txt)$/i.test(selectedUploadFile.name)) {
+      setError('Only Markdown (.md) and text (.txt) files are supported.')
       return
     }
 
@@ -1648,7 +1659,7 @@ function AdminDashboard({ onLogout }) {
                         />*/}
                         <input
                           type="file"
-                          accept=".md,.txt,.pdf"
+                          accept=".md,.txt"
                           onChange={(event) =>
                             setSelectedUploadFile(
                               event.target.files[0]
