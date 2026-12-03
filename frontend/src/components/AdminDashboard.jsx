@@ -660,7 +660,7 @@ function AdminDashboard({ onLogout }) {
                 onClick={() => loadAdminData()}
                 disabled={loading}
               >
-                Refresh
+                Save Changes
               </button>
             </div>
             <button
@@ -739,7 +739,7 @@ function AdminDashboard({ onLogout }) {
             onClick={() => loadAdminData()}
             disabled={loading}
           >
-            Refresh
+            Save Changes
           </button>
         </div>
           </div>
