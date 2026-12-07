@@ -6,6 +6,8 @@ from sqlalchemy.orm import Session
 from app.admin.service import (
     assign_patient_to_therapist,
     get_admin_assignments,
+    get_admin_conversation,
+    get_admin_conversations,
     get_admin_safety_activity,
     get_admin_summary,
     get_admin_system_metadata,
@@ -319,3 +321,49 @@ def delete_assignment(
         "patient_id": patient_id,
         "removed": True,
     }
+
+
+@router.get("/conversations")
+def list_admin_conversations(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_admin),
+):
+    try:
+        conversations = get_admin_conversations(db)
+    except SQLAlchemyError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Conversations could not be loaded.",
+        ) from exc
+
+    return {"conversations": conversations}
+
+
+@router.get("/conversations/{conversation_id}")
+def get_admin_conversation_detail(
+    conversation_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_admin),
+):
+    try:
+        conversation = get_admin_conversation(
+            db,
+            conversation_id,
+            current_user.id,
+        )
+    except SQLAlchemyError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=(
+                "The transcript could not be accessed because its "
+                "audit record could not be saved."
+            ),
+        ) from exc
+
+    if conversation is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Conversation not found.",
+        )
+
+    return conversation

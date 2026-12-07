@@ -36,6 +36,12 @@ function AdminDashboard({ onLogout }) {
   const [therapists, setTherapists] = useState([])
   const [assignments, setAssignments] = useState([])
   const [safetyActivity, setSafetyActivity] = useState([])
+  const [adminConversations, setAdminConversations] = useState([])
+  const [conversationSearch, setConversationSearch] = useState('')
+  const [selectedAdminConversation, setSelectedAdminConversation] = useState(null)
+  const [conversationsLoading, setConversationsLoading] = useState(false)
+  const [transcriptLoading, setTranscriptLoading] = useState(false)
+  const [conversationError, setConversationError] = useState('')
   const [systemMetadata, setSystemMetadata] = useState(null)
   const [newDocumentName, setNewDocumentName] = useState('')
 
@@ -208,6 +214,44 @@ function AdminDashboard({ onLogout }) {
       setError(err.message)
     }
   }*/
+
+  async function loadAdminConversations() {
+    setConversationsLoading(true)
+    setConversationError('')
+
+    try {
+      const data = await apiRequest('/admin/conversations')
+      setAdminConversations(data.conversations || [])
+    } catch (err) {
+      setConversationError(err.message)
+    } finally {
+      setConversationsLoading(false)
+    }
+  }
+
+  async function openAdminConversation(conversationId) {
+    // Clear the previous transcript immediately so it cannot remain visible
+    // while a different patient's transcript is loading.
+    setSelectedAdminConversation(null)
+    setTranscriptLoading(true)
+    setConversationError('')
+
+    try {
+      const data = await apiRequest(
+        `/admin/conversations/${encodeURIComponent(conversationId)}`
+      )
+      setSelectedAdminConversation(data)
+    } catch (err) {
+      setConversationError(err.message)
+    } finally {
+      setTranscriptLoading(false)
+    }
+  }
+
+  function closeAdminConversation() {
+    setSelectedAdminConversation(null)
+    setConversationError('')
+  }
 
   async function refreshAssignmentsAndSummary() {
     const [summaryData, assignmentsData] = await Promise.all([
@@ -521,6 +565,12 @@ function AdminDashboard({ onLogout }) {
       setUserRoleFilter('all')
     }
 
+    if (tab === 'conversations') {
+      setSelectedAdminConversation(null)
+      setConversationError('')
+      loadAdminConversations()
+    }
+
     setActiveTab(tab)
   }
 
@@ -776,6 +826,16 @@ function AdminDashboard({ onLogout }) {
               onClick={() => handleTopLevelTab('users')}
             >
               Users
+            </button>
+
+            <button
+              type="button"
+              className={`admin-tab ${
+                activeTab === 'conversations' ? 'active' : ''
+              }`}
+              onClick={() => handleTopLevelTab('conversations')}
+            >
+              Conversations
             </button>
 
             <button
@@ -1297,6 +1357,187 @@ function AdminDashboard({ onLogout }) {
             </section>
           )}
 
+          {activeTab === 'conversations' && (
+            <section className="admin-content-section admin-conversations-section">
+              <div className="admin-section-heading">
+                <div>
+                  <h2>Patient Conversations</h2>
+                  <p>
+                    Search conversations across the platform and open a
+                    read-only transcript for authorized supervisory review.
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  className="admin-secondary-button"
+                  onClick={loadAdminConversations}
+                  disabled={conversationsLoading}
+                >
+                  {conversationsLoading ? 'Refreshing...' : 'Refresh'}
+                </button>
+              </div>
+
+              <div className="admin-conversation-notice" role="note">
+                Authorized supervisory access only. Opening a transcript is
+                recorded in the audit log. Review only when permitted by
+                organizational policy and applicable privacy requirements.
+              </div>
+
+              {conversationError && (
+                <div className="admin-error" role="alert">
+                  {conversationError}
+                </div>
+              )}
+
+              {selectedAdminConversation ? (
+                <div className="admin-transcript-panel">
+                  <div className="admin-transcript-header">
+                    <div>
+                      <h3>
+                        {[
+                          selectedAdminConversation.patient_first_name,
+                          selectedAdminConversation.patient_last_name,
+                        ].filter(Boolean).join(' ') || 'Patient'}
+                      </h3>
+                      <p>{selectedAdminConversation.patient_email}</p>
+                      <p>
+                        Started {formatDateTime(selectedAdminConversation.started_at)}
+                      </p>
+                    </div>
+
+                    <button
+                      type="button"
+                      className="admin-secondary-button"
+                      onClick={closeAdminConversation}
+                    >
+                      Back to conversations
+                    </button>
+                  </div>
+
+                  <div className="admin-transcript-readonly">
+                    <span className="admin-transcript-readonly-label">
+                      Read-only transcript · Access recorded
+                    </span>
+
+                    {selectedAdminConversation.messages?.length ? (
+                      selectedAdminConversation.messages.map((message) => (
+                        <article
+                          className={`admin-transcript-message ${
+                            message.sender === 'patient'
+                              ? 'patient-message'
+                              : 'assistant-message'
+                          }`}
+                          key={message.id}
+                        >
+                          <div className="admin-transcript-message-meta">
+                            <strong>
+                              {message.sender === 'patient' ? 'Patient' : 'Assistant'}
+                            </strong>
+                            <time>{formatDateTime(message.created_at)}</time>
+                          </div>
+                          <p>{message.content}</p>
+                        </article>
+                      ))
+                    ) : (
+                      <div className="admin-empty-state">
+                        This conversation has no messages.
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ) : (
+                <>
+                  <div className="admin-conversation-search">
+                    <label htmlFor="admin-conversation-search">
+                      Search by patient name, email, or conversation ID
+                    </label>
+                    <input
+                      id="admin-conversation-search"
+                      type="search"
+                      value={conversationSearch}
+                      onChange={(event) => setConversationSearch(event.target.value)}
+                      placeholder="Search conversations..."
+                    />
+                  </div>
+
+                  {transcriptLoading && (
+                    <div className="admin-empty-state" role="status">
+                      Loading transcript...
+                    </div>
+                  )}
+
+                  {conversationsLoading ? (
+                    <div className="admin-empty-state" role="status">
+                      Loading conversations...
+                    </div>
+                  ) : adminConversations.length === 0 ? (
+                    <div className="admin-empty-state">
+                      No conversations were found.
+                    </div>
+                  ) : (
+                    <div className="admin-table-wrapper">
+                      <table className="admin-table">
+                        <thead>
+                          <tr>
+                            <th>Patient</th>
+                            <th>Email</th>
+                            <th>Started</th>
+                            <th>Messages</th>
+                            <th>Last Activity</th>
+                            <th>Transcript</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {adminConversations
+                            .filter((conversation) => {
+                              const query = conversationSearch.trim().toLowerCase()
+                              if (!query) return true
+
+                              const patientName = [
+                                conversation.patient_first_name,
+                                conversation.patient_last_name,
+                              ].filter(Boolean).join(' ')
+
+                              return (
+                                patientName.toLowerCase().includes(query) ||
+                                (conversation.patient_email || '').toLowerCase().includes(query) ||
+                                String(conversation.id).includes(query)
+                              )
+                            })
+                            .map((conversation) => (
+                              <tr key={conversation.id}>
+                                <td>
+                                  {[
+                                    conversation.patient_first_name,
+                                    conversation.patient_last_name,
+                                  ].filter(Boolean).join(' ') || 'Patient'}
+                                </td>
+                                <td>{conversation.patient_email}</td>
+                                <td>{formatDateTime(conversation.started_at)}</td>
+                                <td>{conversation.message_count}</td>
+                                <td>{formatDateTime(conversation.last_message_at)}</td>
+                                <td>
+                                  <button
+                                    type="button"
+                                    className="admin-secondary-button"
+                                    onClick={() => openAdminConversation(conversation.id)}
+                                    disabled={transcriptLoading}
+                                  >
+                                    Review
+                                  </button>
+                                </td>
+                              </tr>
+                            ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </>
+              )}
+            </section>
+          )}
+
           {activeTab === 'safety' && (
             <section className="admin-content-section">
               <div className="admin-section-heading">
@@ -1306,8 +1547,7 @@ function AdminDashboard({ onLogout }) {
                   </h2>
 
                   <p>
-                    Monitor safety event status without accessing private
-                    conversation transcripts.
+                    Monitor safety event status and follow up on flagged activity.
                   </p>
                 </div>
               </div>

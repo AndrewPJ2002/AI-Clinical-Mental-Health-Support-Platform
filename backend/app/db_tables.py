@@ -121,6 +121,20 @@ class Message(Base):
     )
 
 
+class AdminConversationAccessLog(Base):
+    __tablename__ = "admin_conversation_access_logs"
+
+    id = Column(BigInteger, primary_key=True, autoincrement=True)
+    admin_user_id = Column(BigInteger, nullable=False)
+    conversation_id = Column(BigInteger, nullable=False)
+    action = Column(String(40), nullable=False)
+    accessed_at = Column(
+        DateTime(timezone=True),
+        nullable=False,
+        server_default=func.now(),
+    )
+
+
 class ConsentAcknowledgement(Base):
     __tablename__ = "consent_acknowledgements"
 

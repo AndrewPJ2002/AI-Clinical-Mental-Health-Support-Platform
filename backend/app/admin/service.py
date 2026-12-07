@@ -10,6 +10,9 @@ from app.chat.llm import (
 )
 from app.db_tables import (
     AIModelUsage,
+    AdminConversationAccessLog,
+    Conversation,
+    Message,
     RedFlagDefinition,
     RedFlagEvent,
     TherapistPatientAssignment,
@@ -501,3 +504,129 @@ def remove_patient_assignment(
     db.commit()
 
     return True
+
+
+def get_admin_conversations(
+    db: Session,
+) -> list[dict]:
+    """Return platform-wide conversation metadata without message content."""
+
+    rows = (
+        db.query(
+            Conversation.id,
+            Conversation.patient_id,
+            Conversation.started_at,
+            Conversation.ended_at,
+            User.first_name,
+            User.last_name,
+            User.email,
+            func.count(Message.id).label("message_count"),
+            func.max(Message.created_at).label("last_message_at"),
+        )
+        .join(User, User.id == Conversation.patient_id)
+        .outerjoin(Message, Message.conversation_id == Conversation.id)
+        .filter(User.role == "patient")
+        .group_by(
+            Conversation.id,
+            Conversation.patient_id,
+            Conversation.started_at,
+            Conversation.ended_at,
+            User.first_name,
+            User.last_name,
+            User.email,
+        )
+        .order_by(
+            Conversation.started_at.desc(),
+            Conversation.id.desc(),
+        )
+        .all()
+    )
+
+    return [
+        {
+            "id": row.id,
+            "patient_id": row.patient_id,
+            "patient_first_name": row.first_name,
+            "patient_last_name": row.last_name,
+            "patient_email": row.email,
+            "started_at": row.started_at,
+            "ended_at": row.ended_at,
+            "message_count": int(row.message_count or 0),
+            "last_message_at": row.last_message_at,
+        }
+        for row in rows
+    ]
+
+
+def get_admin_conversation(
+    db: Session,
+    conversation_id: int,
+    admin_user_id: int,
+) -> dict | None:
+    """Return a transcript only after its admin access audit is committed."""
+
+    conversation_row = (
+        db.query(
+            Conversation,
+            User.first_name,
+            User.last_name,
+            User.email,
+        )
+        .join(User, User.id == Conversation.patient_id)
+        .filter(
+            Conversation.id == conversation_id,
+            User.role == "patient",
+        )
+        .first()
+    )
+
+    if conversation_row is None:
+        return None
+
+    conversation, patient_first_name, patient_last_name, patient_email = (
+        conversation_row
+    )
+
+    audit_record = AdminConversationAccessLog(
+        admin_user_id=admin_user_id,
+        conversation_id=conversation_id,
+        action="view_transcript",
+    )
+    db.add(audit_record)
+
+    try:
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
+
+    # Retrieve message content only after the audit record is committed.
+    messages = (
+        db.query(Message)
+        .filter(Message.conversation_id == conversation_id)
+        .order_by(Message.created_at.asc(), Message.id.asc())
+        .all()
+    )
+
+    return {
+        "id": conversation.id,
+        "patient_id": conversation.patient_id,
+        "patient_first_name": patient_first_name,
+        "patient_last_name": patient_last_name,
+        "patient_email": patient_email,
+        "started_at": conversation.started_at,
+        "ended_at": conversation.ended_at,
+        "messages": [
+            {
+                "id": message.id,
+                "sender": (
+                    "patient"
+                    if message.sender_type == "patient"
+                    else "assistant"
+                ),
+                "content": message.content,
+                "created_at": message.created_at,
+            }
+            for message in messages
+        ],
+    }
