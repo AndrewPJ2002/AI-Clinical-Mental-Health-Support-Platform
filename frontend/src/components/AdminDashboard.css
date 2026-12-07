@@ -3324,3 +3324,122 @@
     animation: none;
   }
 }
+
+
+/* Administrator conversation review */
+.admin-conversations-section {
+  min-width: 0;
+}
+
+.admin-conversation-notice {
+  margin: 18px 0;
+  padding: 14px 16px;
+  border: 1px solid var(--admin-border, #d9dee7);
+  border-radius: 10px;
+  color: var(--admin-text-secondary, #596273);
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.admin-conversation-search {
+  display: grid;
+  gap: 8px;
+  margin: 20px 0;
+  max-width: 520px;
+}
+
+.admin-conversation-search label {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.admin-conversation-search input {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 12px;
+  border: 1px solid var(--admin-border, #d9dee7);
+  border-radius: 8px;
+  background: var(--admin-surface, #fff);
+  color: inherit;
+  font: inherit;
+}
+
+.admin-transcript-panel {
+  margin-top: 22px;
+}
+
+.admin-transcript-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 18px;
+  border: 1px solid var(--admin-border, #d9dee7);
+  border-radius: 10px;
+}
+
+.admin-transcript-header h3,
+.admin-transcript-header p {
+  margin: 0 0 6px;
+}
+
+.admin-transcript-readonly {
+  display: grid;
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.admin-transcript-readonly-label {
+  color: var(--admin-text-secondary, #596273);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.admin-transcript-message {
+  max-width: 900px;
+  padding: 14px 16px;
+  border: 1px solid var(--admin-border, #d9dee7);
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+
+.admin-transcript-message.patient-message {
+  justify-self: start;
+  width: min(88%, 900px);
+}
+
+.admin-transcript-message.assistant-message {
+  justify-self: end;
+  width: min(88%, 900px);
+  background: var(--admin-surface-subtle, #f5f7fa);
+}
+
+.admin-transcript-message-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 0.82rem;
+}
+
+.admin-transcript-message-meta time {
+  color: var(--admin-text-secondary, #596273);
+}
+
+.admin-transcript-message p {
+  margin: 0;
+  white-space: pre-wrap;
+  line-height: 1.55;
+}
+
+@media (max-width: 700px) {
+  .admin-transcript-header {
+    flex-direction: column;
+  }
+
+  .admin-transcript-message.patient-message,
+  .admin-transcript-message.assistant-message {
+    width: 100%;
+  }
+}
